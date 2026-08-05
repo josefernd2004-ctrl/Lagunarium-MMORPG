@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Classic MMORPG v10 - Multiplayer</title>
+<title>Classic MMORPG v10 - Multiplayer Sync</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -27,44 +27,18 @@
     #zone-title { position:absolute; top:28%; left:50%; transform:translateX(-50%); font-size:24px; text-shadow:3px 3px 0 #000; opacity:0; pointer-events:none; transition:opacity 1s; text-align:center; }
     #chat { position:absolute; bottom:80px; left:10px; width:380px; font-size:9px; pointer-events:none; display:flex; flex-direction:column-reverse; max-width: calc(100vw - 20px); }
     .msg { background:rgba(0,0,0,0.6); padding:3px; margin-top:2px; text-shadow:1px 1px 0 #000; }
-    
-    /* NUEVO: Multiplayer UI */
-    #multiplayer-btn {
-        position: fixed; top: 10px; right: 10px;
-        background: rgba(100,255,100,0.8); border: 2px solid #64ed64;
-        color: #fff; padding: 10px 16px; border-radius: 20px;
-        font-family: 'Press Start 2P', cursive; font-size: 9px;
-        z-index: 100; cursor: pointer;
-    }
+    #multiplayer-btn { position: fixed; top: 10px; right: 10px; background: rgba(100,255,100,0.8); border: 2px solid #64ed64; color: #fff; padding: 10px 16px; border-radius: 20px; font-family: 'Press Start 2P', cursive; font-size: 9px; z-index: 100; cursor: pointer; }
     #multiplayer-btn:active { background: rgba(120,255,120,1); }
-    
-    #multiplayer-panel {
-        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        background: rgba(0,0,0,0.95); border: 3px solid #64ed64;
-        padding: 20px; border-radius: 10px; z-index: 200;
-        max-width: 400px; width: 90%;
-    }
+    #multiplayer-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.95); border: 3px solid #64ed64; padding: 20px; border-radius: 10px; z-index: 200; max-width: 400px; width: 90%; }
     #multiplayer-panel.hidden { display: none; }
     #multiplayer-panel h3 { margin: 0 0 15px 0; color: #64ed64; font-size: 14px; }
-    #multiplayer-panel button {
-        width: 100%; padding: 12px; margin: 5px 0;
-        background: rgba(100,255,100,0.2); border: 2px solid #64ed64;
-        color: #fff; font-family: 'Press Start 2P', cursive; font-size: 10px;
-        cursor: pointer; border-radius: 5px;
-    }
+    #multiplayer-panel button { width: 100%; padding: 12px; margin: 5px 0; background: rgba(100,255,100,0.2); border: 2px solid #64ed64; color: #fff; font-family: 'Press Start 2P', cursive; font-size: 10px; cursor: pointer; border-radius: 5px; }
     #multiplayer-panel button:hover { background: rgba(100,255,100,0.4); }
-    #multiplayer-panel input {
-        width: 100%; padding: 10px; margin: 10px 0;
-        background: #222; border: 2px solid #64ed64; color: #fff;
-        font-family: 'Press Start 2P', cursive; font-size: 10px;
-        text-align: center; border-radius: 5px;
-    }
+    #multiplayer-panel input { width: 100%; padding: 10px; margin: 10px 0; background: #222; border: 2px solid #64ed64; color: #fff; font-family: 'Press Start 2P', cursive; font-size: 10px; text-align: center; border-radius: 5px; }
     #room-code { font-size: 18px; color: #ffd700; letter-spacing: 3px; }
     #connection-status { color: #7cfcff; font-size: 9px; margin: 10px 0; }
-    
     #save-indicator { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.9); color: #7cfcff; padding: 15px 30px; border: 3px solid #7cfcff; border-radius: 10px; font-size: 12px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
     #save-indicator.show { opacity: 1; }
-    
     #inv-win { display:none; top:50%; left:50%; transform:translate(-50%,-50%); width:620px; max-width: 95vw; max-height:85vh; overflow-y:auto; }
     .grid { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; margin-top:8px; }
     .item { width:50px; height:50px; background:#333; border:2px solid #555; display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; position:relative; }
@@ -81,7 +55,6 @@
     .shop-row:hover, .shop-row:active { background:#555; border-color:#fff; }
     #tooltip { position:absolute; background:rgba(0,0,0,0.95); border:1px solid #ffd700; padding:6px; font-size:9px; pointer-events:none; display:none; z-index:100; white-space:pre; line-height:1.5; max-width: 250px; }
     #controls-hint { position:absolute; bottom:15px; right:15px; font-size:8px; color:#ccc; text-align:right; line-height:1.8; text-shadow:1px 1px 0 #000; }
-
     .mobile-controls { display: none; }
     #joystick-container { position: fixed; bottom: 30px; left: 30px; width: 130px; height: 130px; background: rgba(255,255,255,0.08); border: 3px solid rgba(255,255,255,0.25); border-radius: 50%; z-index: 20; touch-action: none; }
     #joystick-base { position: absolute; width: 60px; height: 60px; background: rgba(255,255,255,0.25); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none; }
@@ -92,7 +65,6 @@
     .action-btn:active { transform: scale(0.92); }
     #inventory-btn { bottom: 170px; right: 130px; }
     #interact-btn { bottom: 170px; right: 45px; }
-
     @media (max-width: 768px), (hover: none) {
         .mobile-controls { display: block; } #controls-hint { display: none !important; }
         #multiplayer-btn { font-size: 7px; padding: 8px 12px; }
@@ -207,12 +179,37 @@
     <div id="interact-btn" class="action-btn">🔑</div>
 </div>
 
-<!-- PeerJS CDN -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
 <script>
 const TILE=40;
-const rand=(a,b)=>Math.random()*(b-a)+a;
+
+// ===== CAMBIO 1: PRNG CON SEMILLA PARA MUNDO COMPARTIDO =====
+let seededRandom = null;
+
+function mulberry32(a) {
+    return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+
+function setWorldSeed(seed) {
+    seededRandom = mulberry32(seed);
+}
+
+function resetWorldSeed() {
+    seededRandom = null;
+}
+
+function rand(a, b) {
+    const r = seededRandom ? seededRandom() : Math.random();
+    return r * (b - a) + a;
+}
+// ===== FIN PRNG =====
+
 const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
 
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
@@ -221,7 +218,7 @@ const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/
 
 if (isMobile) document.querySelectorAll('.mobile-controls').forEach(el => el.style.display = 'block');
 
-// ==================== SISTEMA MULTIJUGADOR ====================
+// ==================== SISTEMA MULTIJUGADOR (CON SINCRONIZACIÓN DE ENEMIGOS) ====================
 const Multiplayer = {
     peer: null,
     conn: null,
@@ -229,6 +226,8 @@ const Multiplayer = {
     connected: false,
     remotePlayers: {},
     syncInterval: null,
+    enemySyncInterval: null,
+    worldSeed: null,
     
     init() {
         this.peer = new Peer();
@@ -250,8 +249,36 @@ const Multiplayer = {
         });
     },
     
+    // CAMBIO 8: createRoom con semilla
     createRoom() {
+        // Generar semilla única para esta sala
+        this.worldSeed = Math.floor(Math.random() * 2147483647);
+        
+        // Regenerar el mundo del host con esta semilla
+        setWorldSeed(this.worldSeed);
+        
+        for (let id in game.zones) {
+            delete game.zones[id];
+        }
+        for (let id in ZONES) {
+            if (ZONES[id].isCave) game.zones[id] = game.genCave(id);
+            else game.zones[id] = game.genSurface(id);
+        }
+        
+        resetWorldSeed();
+        
+        // Recargar zona actual para aplicar cambios
+        const currentZone = game.current;
+        game.loadZone(currentZone);
+        
+        game.log('🌍 Mundo generado con semilla: ' + this.worldSeed, '#7cfcff');
+        
         const roomId = this.generateRoomId();
+        
+        if (this.peer && !this.peer.destroyed) {
+            this.peer.destroy();
+        }
+        
         this.peer = new Peer(roomId);
         this.isHost = true;
         
@@ -265,6 +292,12 @@ const Multiplayer = {
             this.conn = conn;
             this.setupConnection();
         });
+        
+        this.peer.on('error', (err) => {
+            console.error('Peer error:', err);
+            this.updateStatus('❌ Error: ' + err.type);
+            game.log('❌ Error: ' + err.type, '#ff5555');
+        });
     },
     
     joinRoom() {
@@ -275,19 +308,53 @@ const Multiplayer = {
         }
         
         this.isHost = false;
-        this.conn = this.peer.connect(code);
+        this.conn = this.peer.connect(code, { reliable: true });
         this.setupConnection();
         this.updateStatus('Conectando a ' + code + '...');
+        
+        // Timeout si no conecta en 15 segundos
+        setTimeout(() => {
+            if (!this.connected) {
+                this.updateStatus('❌ Timeout de conexión');
+                game.log('❌ No se pudo conectar', '#ff5555');
+            }
+        }, 15000);
     },
     
+    // CAMBIO 3: setupConnection con envío de mundo
     setupConnection() {
         this.conn.on('open', () => {
             this.connected = true;
             this.updateStatus('✅ Conectado');
             game.log('✅ Jugador conectado', '#64ed64');
             
-            // Iniciar sincronización
+            // ⭐ SI ES HOST: Enviar semilla + estado de enemigos
+            if (this.isHost) {
+                const z = game.cur();
+                const enemyData = z.enemies.map(e => ({
+                    id: e.id,
+                    x: e.x, y: e.y,
+                    type: e.type,
+                    hp: e.hp,
+                    maxHp: e.maxHp
+                }));
+                
+                this.conn.send({
+                    type: 'world_init',
+                    seed: this.worldSeed,
+                    zone: game.current,
+                    enemies: enemyData
+                });
+                
+                game.log('📤 Mundo enviado al aliado', '#7cfcff');
+            }
+            
             this.syncInterval = setInterval(() => this.sync(), 50);
+            
+            // ⭐ HOST: Sincronizar HP de enemigos cada 500ms
+            if (this.isHost) {
+                this.enemySyncInterval = setInterval(() => this.syncEnemies(), 500);
+            }
         });
         
         this.conn.on('data', (data) => {
@@ -300,6 +367,7 @@ const Multiplayer = {
             this.updateStatus('❌ Desconectado');
             game.log('❌ Jugador desconectado', '#ff5555');
             if (this.syncInterval) clearInterval(this.syncInterval);
+            if (this.enemySyncInterval) clearInterval(this.enemySyncInterval);
         });
     },
     
@@ -320,49 +388,122 @@ const Multiplayer = {
         this.conn.send(msg);
     },
     
+    // CAMBIO 4: Nueva función - Sincronizar HP de enemigos (solo host)
+    syncEnemies() {
+        if (!this.connected || !this.conn.open) return;
+        
+        const z = game.cur();
+        const enemyUpdates = z.enemies
+            .filter(e => !e.dead)
+            .map(e => ({ id: e.id, hp: e.hp }));
+        
+        this.conn.send({
+            type: 'enemy_sync',
+            zone: game.current,
+            enemies: enemyUpdates
+        });
+    },
+    
+    // CAMBIO 4: Nueva función - Aplicar mundo del host (solo cliente)
+    applyHostWorld(data) {
+        game.log('📥 Recibiendo mundo del host...', '#7cfcff');
+        
+        // 1. Regenerar TODAS las zonas con la semilla del host
+        setWorldSeed(data.seed);
+        
+        for (let id in game.zones) {
+            delete game.zones[id];
+        }
+        
+        for (let id in ZONES) {
+            if (ZONES[id].isCave) game.zones[id] = game.genCave(id);
+            else game.zones[id] = game.genSurface(id);
+        }
+        
+        resetWorldSeed();
+        
+        // 2. Sincronizar enemigos de la zona actual con los del host
+        const z = game.zones[data.zone];
+        if (z && data.enemies) {
+            data.enemies.forEach(hostEnemy => {
+                const localEnemy = z.enemies.find(e => 
+                    Math.abs(e.x - hostEnemy.x) < 5 && 
+                    Math.abs(e.y - hostEnemy.y) < 5
+                );
+                if (localEnemy) {
+                    localEnemy.id = hostEnemy.id;
+                    localEnemy.hp = hostEnemy.hp;
+                    localEnemy.maxHp = hostEnemy.maxHp;
+                }
+            });
+        }
+        
+        // 3. Mover al jugador a la misma zona que el host
+        if (game.current !== data.zone) {
+            game.loadZone(data.zone);
+        }
+        
+        game.log('✅ Mundo sincronizado', '#64ed64');
+    },
+    
+    // CAMBIO 4: Nueva función - Aplicar actualización de HP de enemigos
+    applyEnemySync(data) {
+        if (game.current !== data.zone) return;
+        
+        const z = game.cur();
+        data.enemies.forEach(update => {
+            const enemy = z.enemies.find(e => e.id === update.id);
+            if (enemy && !enemy.dead) {
+                enemy.hp = update.hp;
+            }
+        });
+    },
+    
+    // CAMBIO 5: handleMessage con nuevos tipos
     handleMessage(data) {
         switch(data.type) {
             case 'position':
                 this.remotePlayers[data.zone] = data;
                 break;
+                
+            case 'world_init':
+                if (!this.isHost) {
+                    this.applyHostWorld(data);
+                }
+                break;
+                
+            case 'enemy_sync':
+                if (!this.isHost) {
+                    this.applyEnemySync(data);
+                }
+                break;
+                
             case 'attack':
-                this.handleRemoteAttack(data);
+                if (game.current === data.zone) {
+                    game.particles.push({
+                        x: data.x, y: data.y,
+                        t: 'SWISH', c: '#fff',
+                        life: 0.5, vy: -20
+                    });
+                }
                 break;
+                
             case 'enemy_killed':
-                this.handleRemoteKill(data);
+                if (game.current === data.zone) {
+                    const z = game.cur();
+                    const enemy = z.enemies.find(e => e.id === data.enemyId);
+                    if (enemy && !enemy.dead) {
+                        enemy.dead = true;
+                        game.log('👥 Aliado mató enemigo', '#64ed64');
+                    }
+                }
                 break;
+                
             case 'drop':
-                this.handleRemoteDrop(data);
+                if (game.current === data.zone) {
+                    game.cur().drops.push(new Drop(data.x, data.y, data.item));
+                }
                 break;
-        }
-    },
-    
-    handleRemoteAttack(data) {
-        // El cliente ve el ataque del host
-        if (game.current === data.zone) {
-            game.particles.push({
-                x: data.x, y: data.y,
-                t: 'SWISH', c: '#fff',
-                life: 0.5, vy: -20
-            });
-        }
-    },
-    
-    handleRemoteKill(data) {
-        if (game.current === data.zone) {
-            const z = game.cur();
-            const enemy = z.enemies.find(e => e.x === data.ex && e.y === data.ey);
-            if (enemy && !enemy.dead) {
-                enemy.dead = true;
-                game.log('👥 Aliado mató enemigo', '#64ed64');
-            }
-        }
-    },
-    
-    handleRemoteDrop(data) {
-        if (game.current === data.zone) {
-            const z = game.cur();
-            z.drops.push(new Drop(data.x, data.y, data.item));
         }
     },
     
@@ -371,9 +512,10 @@ const Multiplayer = {
         this.conn.send({type: 'attack', x, y, zone});
     },
     
-    sendEnemyKilled(ex, ey, zone) {
+    // CAMBIO 6: sendEnemyKilled usa ID
+    sendEnemyKilled(enemyId, zone) {
         if (!this.connected) return;
-        this.conn.send({type: 'enemy_killed', ex, ey, zone});
+        this.conn.send({type: 'enemy_killed', enemyId: enemyId, zone});
     },
     
     sendDrop(x, y, item, zone) {
@@ -381,12 +523,16 @@ const Multiplayer = {
         this.conn.send({type: 'drop', x, y, item, zone});
     },
     
+    // CAMBIO 9: disconnect limpia intervalos
     disconnect() {
         if (this.conn) this.conn.close();
         if (this.peer) this.peer.destroy();
         this.connected = false;
         this.remotePlayers = {};
         if (this.syncInterval) clearInterval(this.syncInterval);
+        if (this.enemySyncInterval) clearInterval(this.enemySyncInterval);
+        this.syncInterval = null;
+        this.enemySyncInterval = null;
         this.init();
         this.updateStatus('Desconectado');
         game.log('🔌 Desconectado', '#7cfcff');
@@ -410,7 +556,6 @@ const Multiplayer = {
     }
 };
 
-// Inicializar sistema multijugador
 Multiplayer.init();
 
 // ==================== JOYSTICK ====================
@@ -460,40 +605,20 @@ document.getElementById('interact-btn').addEventListener('touchstart', (e) => { 
 // ==================== SAVE SYSTEM ====================
 const SaveSystem = {
     storageAvailable: false,
-    
-    init() {
-        this.storageAvailable = this.checkLocalStorage();
-    },
-    
+    init() { this.storageAvailable = this.checkLocalStorage(); },
     checkLocalStorage() {
-        try {
-            const test = '__storage_test__';
-            localStorage.setItem(test, test);
-            localStorage.removeItem(test);
-            return true;
-        } catch (e) {
-            return false;
-        }
+        try { const test = '__storage_test__'; localStorage.setItem(test, test); localStorage.removeItem(test); return true; }
+        catch (e) { return false; }
     },
-    
     save(key, data) {
         if (!this.storageAvailable) return false;
-        try {
-            localStorage.setItem(key, JSON.stringify(data));
-            return true;
-        } catch (e) {
-            return false;
-        }
+        try { localStorage.setItem(key, JSON.stringify(data)); return true; }
+        catch (e) { return false; }
     },
-    
     load(key) {
         if (!this.storageAvailable) return null;
-        try {
-            const data = localStorage.getItem(key);
-            return data ? JSON.parse(data) : null;
-        } catch (e) {
-            return null;
-        }
+        try { const data = localStorage.getItem(key); return data ? JSON.parse(data) : null; }
+        catch (e) { return null; }
     }
 };
 
@@ -744,10 +869,7 @@ class Player{
   let hx=this.x,hy=this.y-14;
   if(this.dir==='right')hx+=40;if(this.dir==='left')hx-=40;if(this.dir==='down')hy+=40;if(this.dir==='up')hy-=40;
   game.particles.push({x:hx,y:hy,t:'SWISH',c:'#fff',life:0.5,vy:-20});
-  
-  // Enviar ataque a otros jugadores
   if(Multiplayer.connected) Multiplayer.sendAttack(hx, hy, game.current);
-  
   const targets=game.cur().enemies.slice();
   targets.forEach(e=>{if(!e.dead&&dist(hx,hy,e.x,e.y-14)<45){let dmg=s.dmg;const crit=s.crit>0&&Math.random()*100<s.crit;if(crit)dmg*=2;e.takeDamage(dmg,crit);}});}
  addItem(id,count=1){if(!DB[id])return;if(isEquip(id)){this.inventory.push(makeEquip(id,0));return;}
@@ -756,8 +878,12 @@ class Player{
  consumeItem(id){const s=this.inventory.find(x=>x.id===id&&!x.uid);if(!s)return;s.count--;if(s.count<=0){this.inventory.splice(this.inventory.indexOf(s),1);this.hotbar=this.hotbar.map(h=>h&&h.id===id?null:h);}}
 }
 
+// CAMBIO 2: Enemy con ID único
 class Enemy{
- constructor(x,y,type){const d=ENEMIES[type];this.x=x;this.y=y;this.type=type;this.d=d;this.hp=d.hp;this.maxHp=d.hp;
+ constructor(x,y,type,id){
+  const d=ENEMIES[type];
+  this.id = id || ('e_' + Date.now().toString(36) + '_' + Math.floor(Math.random()*99999));
+  this.x=x;this.y=y;this.type=type;this.d=d;this.hp=d.hp;this.maxHp=d.hp;
   this.state='idle';this.timer=0;this.wvx=0;this.wvy=0;this.atkT=0;this.lunge=0;this.sx=x;this.sy=y;this.dead=false;}
  update(dt){const p=game.player,dd=dist(this.x,this.y,p.x,p.y);
   if(this.atkT>0)this.atkT-=dt;if(this.lunge>0)this.lunge-=dt;
@@ -788,7 +914,6 @@ const game={
  player:new Player(),zones:{},current:'meadow',particles:[],ambient:[],input:{keys:{}},last:0,mmBase:null,portalCd:0,patterns:{},lastErr:'',drawErr:'',bank:[],saveT:0,
  cur(){return this.zones[this.current];},
  uiOpen(){return['inv-win','shop-win','bank-win'].some(id=>document.getElementById(id).style.display==='block');},
-
  save(){
    try{
      const p=this.player;
@@ -798,32 +923,26 @@ const game={
      else{this.showSaveIndicator('❌ ERROR',true);return false;}
    }catch(e){return false;}
  },
-
  showSaveIndicator(text,isError){
    const ind=document.getElementById('save-indicator');
    ind.textContent=text||'💾 GUARDADO';ind.classList.toggle('error',!!isError);ind.classList.add('show');
    setTimeout(()=>ind.classList.remove('show'),2000);
  },
-
  load(){
    try{
      const data=SaveSystem.load('mmorpg_v10');
      if(!data)return false;
-     
      const p=this.player;
      const fixEntry=s=>{if(!s||!DB[s.id])return null;if(s.uid)return{uid:s.uid,id:s.id,rarity:s.rarity||0,affixes:Array.isArray(s.affixes)?s.affixes:[]};if(isEquip(s.id)){const arr=[];for(let i=0;i<(s.count||1);i++)arr.push(makeEquip(s.id,0));return arr;}return{id:s.id,count:s.count||1};};
-     
      if(data.p){p.level=data.p.level||1;p.xp=data.p.xp||0;p.maxXp=data.p.maxXp||100;p.gold=data.p.gold||0;
        p.inventory=(data.p.inventory||[]).map(fixEntry).filter(Boolean).flat();
        p.equip={helmet:null,chest:null,legs:null,boots:null,shield:null,weapon:null};
        for(let k in p.equip){const v=(data.p.equip||{})[k];if(typeof v==='string'&&DB[v])p.equip[k]=makeEquip(v,0);else if(v&&v.uid&&DB[v.id])p.equip[k]={uid:v.uid,id:v.id,rarity:v.rarity||0,affixes:v.affixes||[]};}
        p.hotbar=Array.isArray(data.p.hotbar)?data.p.hotbar:[null,null,null,null];p.hp=data.p.hp||100;}
      if(Array.isArray(data.bank))this.bank=data.bank.map(fixEntry).filter(Boolean).flat();
-     
      return true;
    }catch(e){return false;}
  },
-
  init(){SF.init();this.ctx=this.canvas.getContext('2d');this.resize();
   window.addEventListener('resize',()=>this.resize());
   window.addEventListener('keydown',e=>{this.input.keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='i')this.toggleInv();if(e.key.toLowerCase()==='e'&&!this.uiOpen())this.tryInteract();if(e.key===' ')this.player.attack();if(e.key>='1'&&e.key<='4')this.useHotbar(+e.key-1);});
@@ -838,7 +957,6 @@ const game={
   if(!loaded){this.player.addItem('pot_s',5);this.player.addItem('sword_wood');}
   this.loadZone('meadow');this.updateUI();this.loop(0);setTimeout(()=>this.save(),1000);},
  resize(){this.w=innerWidth;this.h=innerHeight;this.canvas.width=this.w;this.canvas.height=this.h;this.ctx.imageSmoothingEnabled=false;},
-
  genSurface(id){const c=ZONES[id],w=c.w*TILE,h=c.h*TILE,obs=[];const portals=[];
   if(c.links){if(c.links[0])portals.push({x:w-120,y:h/2,target:c.links[0]});if(c.links[1])portals.push({x:120,y:h/2,target:c.links[1]});}
   const safe=[{x:w/2,y:h/2},...portals.map(p=>({x:p.x,y:p.y}))];if(id==='meadow')safe.push({x:w-200,y:h-200});
@@ -857,7 +975,6 @@ const game={
   const enemies=[];for(let i=0;i<c.count;i++){let x=rand(80,w-80),y=rand(80,h-80);if(dist(x,y,w/2,h/2)<300)continue;enemies.push(new Enemy(x,y,c.enemies[~~rand(0,c.enemies.length)]));}
   const npcs=id==='meadow'?[{x:w/2+80,y:h/2,kind:'shop'},{x:w/2+160,y:h/2+70,kind:'bank'}]:[];
   return{id,w,h,obs,enemies,drops:[],portals,npcs,isCave:false};},
-
  genCave(id){const c=ZONES[id],W=c.w,H=c.h;let map=[];
   for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){if(x===0||x===W-1||y===0||y===H-1)map[y][x]=1;else map[y][x]=Math.random()<0.45?1:0;}}
   for(let iter=0;iter<4;iter++){let newMap=JSON.parse(JSON.stringify(map));for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let walls=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(dx===0&&dy===0)continue;if(map[y+dy][x+dx]===1)walls++;}if(walls>=5)newMap[y][x]=1;else if(walls<=3)newMap[y][x]=0;}map=newMap;}
@@ -877,7 +994,6 @@ const game={
   const sorted=floorTiles.slice().sort((a,b)=>dist(b.x,b.y,W/2,H/2)-dist(a.x,a.y,W/2,H/2));const exitTile=sorted[0]||spawnTile;
   const portals=[{x:exitTile.x*TILE+TILE/2,y:exitTile.y*TILE+TILE/2,target:'meadow',isExit:true}];
   return{id,w,h,tiles,obs,enemies,drops,portals,npcs:[],isCave:true,spawn:{x:spawnTile.x*TILE+TILE/2,y:spawnTile.y*TILE+TILE/2}};},
-
  loadZone(id,targetPos){this.current=id;const z=this.cur();
   if(z.isCave){this.player.x=z.spawn.x;this.player.y=z.spawn.y;}else if(targetPos){this.player.x=targetPos.x;this.player.y=targetPos.y;}else{this.player.x=z.w/2;this.player.y=z.h/2;}
   this.buildMM();document.getElementById('mm-name').textContent=ZONES[id].name;
@@ -886,14 +1002,10 @@ const game={
   for(const o of z.obs){if(!o.hb)continue;if(Math.abs(x-(o.x+o.hb.ox))<o.hb.hw+hw&&Math.abs(y-(o.y+o.hb.oy))<o.hb.hh+hh)return true;}return false;},
  move(e,dx,dy,hw,hh){const z=this.cur();if(!this.collides(e.x+dx,e.y,hw,hh))e.x+=dx;if(!this.collides(e.x,e.y+dy,hw,hh))e.y+=dy;e.x=Math.max(20,Math.min(e.x,z.w-20));e.y=Math.max(30,Math.min(e.y,z.h-10));},
  onKill(e){const d=e.d,p=this.player,z=this.cur();p.xp+=d.xp;const g=~~rand(d.gold[0],d.gold[1]);p.gold+=g;this.log(`+${d.xp} XP, +${g} G`,'#ffd700');
-  
-  // Enviar muerte de enemigo a otros jugadores
-  if(Multiplayer.connected) Multiplayer.sendEnemyKilled(e.x, e.y, z.id);
-  
+  // CAMBIO 7: Enviar ID del enemigo en lugar de coordenadas
+  if(Multiplayer.connected) Multiplayer.sendEnemyKilled(e.id, z.id);
   while(p.xp>=p.maxXp){p.xp-=p.maxXp;p.level++;p.maxXp=~~(p.maxXp*1.5);p.getStats();p.hp=p.maxHp;this.log(`¡NIVEL ${p.level}!`,'#00ff00');this.save();}
   if(Math.random()<0.45){const dropId=d.drops[~~rand(0,d.drops.length)];let item;if(isEquip(dropId)){const rarity=rollRarity(ZONES[z.id].tier||0);item=makeEquip(dropId,rarity);if(rarity>=2)this.log(`✨ ¡Drop ${RARITIES[rarity].name.toUpperCase()}! ${equipName(item)}`,RARITIES[rarity].color);}else item={id:dropId};z.drops.push(new Drop(e.x,e.y,item));
-  
-    // Enviar drop a otros jugadores
     if(Multiplayer.connected) Multiplayer.sendDrop(e.x, e.y, item, z.id);
   }
   setTimeout(()=>{if(z.enemies.length<ZONES[z.id].count){const floors=[];if(z.isCave&&z.tiles){for(let y=0;y<z.h/TILE;y++)for(let x=0;x<z.w/TILE;x++)if(z.tiles[y][x]===0)floors.push({x,y});}else floors.push({x:rand(80,z.w-80)/TILE,y:rand(80,z.h-80)/TILE});if(floors.length){const t=floors[~~rand(0,floors.length)];z.enemies.push(new Enemy(t.x*TILE+TILE/2,t.y*TILE+TILE/2,ZONES[z.id].enemies[~~rand(0,ZONES[z.id].enemies.length)]));}}},5000);this.updateUI();},
@@ -904,43 +1016,13 @@ const game={
     if(returnPortal)spawnPos={x:returnPortal.x+(Math.random()>0.5?60:-60),y:returnPortal.y+(Math.random()>0.5?60:-60)};}this.loadZone(targetZone,spawnPos);return;}}
   const npc=z.npcs.find(n=>dist(n.x,n.y,p.x,p.y)<70);if(npc){if(npc.kind==='bank')this.openBank();else this.openShop();}},
 
- // ==================== MULTIJUGADOR UI ====================
- toggleMultiplayer(){
-   const panel = document.getElementById('multiplayer-panel');
-   panel.classList.toggle('hidden');
-   if(!panel.classList.contains('hidden')) this.showMenu();
- },
- 
- showMenu(){
-   document.getElementById('mp-menu').style.display = 'block';
-   document.getElementById('mp-create').style.display = 'none';
-   document.getElementById('mp-join').style.display = 'none';
- },
- 
- showJoinRoom(){
-   document.getElementById('mp-menu').style.display = 'none';
-   document.getElementById('mp-join').style.display = 'block';
- },
- 
- createRoom(){
-   document.getElementById('mp-menu').style.display = 'none';
-   document.getElementById('mp-create').style.display = 'block';
-   Multiplayer.createRoom();
- },
- 
- joinRoom(){
-   Multiplayer.joinRoom();
-   this.closeMultiplayer();
- },
- 
- closeMultiplayer(){
-   document.getElementById('multiplayer-panel').classList.add('hidden');
- },
- 
- disconnect(){
-   Multiplayer.disconnect();
-   this.closeMultiplayer();
- },
+ toggleMultiplayer(){const panel=document.getElementById('multiplayer-panel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))this.showMenu();},
+ showMenu(){document.getElementById('mp-menu').style.display='block';document.getElementById('mp-create').style.display='none';document.getElementById('mp-join').style.display='none';},
+ showJoinRoom(){document.getElementById('mp-menu').style.display='none';document.getElementById('mp-join').style.display='block';},
+ createRoom(){document.getElementById('mp-menu').style.display='none';document.getElementById('mp-create').style.display='block';Multiplayer.createRoom();},
+ joinRoom(){Multiplayer.joinRoom();this.closeMultiplayer();},
+ closeMultiplayer(){document.getElementById('multiplayer-panel').classList.add('hidden');},
+ disconnect(){Multiplayer.disconnect();this.closeMultiplayer();},
 
  openBank(){document.getElementById('bank-win').style.display='block';this.renderBank();},closeBank(){document.getElementById('bank-win').style.display='none';},
  renderBank(){const p=this.player;const inv=document.getElementById('bank-inv');inv.innerHTML='';p.inventory.forEach((slot,i)=>{const d=DB[slot.id];if(!d)return;const r=document.createElement('div');r.className='shop-row';const nm=slot.uid?equipName(slot):`${d.name} x${slot.count}`;const col=slot.uid?RARITIES[slot.rarity].color:'#fff';r.innerHTML=`<span style="color:${col}">${d.icon} ${nm}</span><span style="color:#7cfcff">GUARDAR</span>`;r.onclick=()=>this.depositIdx(i);inv.appendChild(r);});if(!inv.children.length)inv.innerHTML='<div style="font-size:8px;color:#aaa;padding:5px;">Mochila vacía</div>';const bk=document.getElementById('bank-store');bk.innerHTML='';this.bank.forEach((slot,i)=>{const d=DB[slot.id];if(!d)return;const r=document.createElement('div');r.className='shop-row';const nm=slot.uid?equipName(slot):`${d.name} x${slot.count}`;const col=slot.uid?RARITIES[slot.rarity].color:'#fff';r.innerHTML=`<span style="color:${col}">${d.icon} ${nm}</span><span style="color:#7cfc7c">SACAR</span>`;r.onclick=()=>this.withdrawIdx(i);bk.appendChild(r);});if(!bk.children.length)bk.innerHTML='<div style="font-size:8px;color:#aaa;padding:5px;">Banco vacío</div>';},
@@ -968,15 +1050,7 @@ const game={
   z.obs.forEach(o=>{if(o.type==='entrance'){g.fillStyle='#ff8c00';g.fillRect(o.x*s-3,o.y*s-3,7,7);g.fillStyle='#000';g.fillRect(o.x*s-1,o.y*s-1,3,3);}});
   z.npcs.forEach(n=>{g.fillStyle=n.kind==='bank'?'#7cfcff':'#00ff88';g.fillRect(n.x*s-2,n.y*s-2,5,5);});this.mmBase=c;},
  drawMM(){const z=this.cur(),g=document.getElementById('minimap').getContext('2d');g.clearRect(0,0,150,150);if(this.mmBase)g.drawImage(this.mmBase,0,0);const s=150/Math.max(z.w,1);
-  
-  // Dibujar jugadores remotos
-  Multiplayer.getRemotePlayers().forEach(rp => {
-    if(rp.zone === this.current) {
-      g.fillStyle='#00ff88';
-      g.fillRect(rp.x*s-2,rp.y*s-2,5,5);
-    }
-  });
-  
+  Multiplayer.getRemotePlayers().forEach(rp => {if(rp.zone === this.current){g.fillStyle='#00ff88';g.fillRect(rp.x*s-2,rp.y*s-2,5,5);}});
   g.fillStyle='#ff5555';z.enemies.forEach(e=>g.fillRect(e.x*s-1,e.y*s-1,2,2));g.fillStyle='#fff';z.drops.forEach(d=>g.fillRect(d.x*s,d.y*s,1,1));g.fillStyle='#000';g.fillRect(this.player.x*s-2,this.player.y*s-2,5,5);g.fillStyle='#ffff00';g.fillRect(this.player.x*s-1,this.player.y*s-1,3,3);},
 
  updateUI(){const p=this.player,s=p.getStats();document.getElementById('hp-fill').style.width=(Math.max(0,p.hp)/p.maxHp*100)+'%';document.getElementById('hp-txt').textContent=`${Math.max(0,~~p.hp)}/${p.maxHp}`;document.getElementById('xp-fill').style.width=(p.xp/p.maxXp*100)+'%';document.getElementById('lvl').textContent=`NV ${p.level}`;document.getElementById('gold').textContent=`${p.gold} G`;document.getElementById('dmg').textContent=s.dmg;document.getElementById('def').textContent=s.def;document.getElementById('crit').textContent=s.crit;document.getElementById('spd').textContent=~~(s.speed/200*100);
@@ -996,36 +1070,16 @@ const game={
   if(z.isCave&&z.tiles){const cols=Math.ceil(this.w/TILE)+2,rows=Math.ceil(this.h/TILE)+2;const startCol=Math.max(0,Math.floor(this.cam.x/TILE)),startRow=Math.max(0,Math.floor(this.cam.y/TILE));const maxCol=z.w/TILE,maxRow=z.h/TILE;for(let y=startRow;y<startRow+rows&&y<maxRow;y++){for(let x=startCol;x<startCol+cols&&x<maxCol;x++){const t=z.tiles[y]?z.tiles[y][x]:1;if(t===1)g.drawImage(SF.get(((x*31+y*17)%7===0)?'cave_wall2':'cave_wall'),x*TILE,y*TILE);else g.drawImage(SF.get(((x*13+y*7)%6===0)?'cave_floor2':'cave_floor'),x*TILE,y*TILE);}}}
   else{if(!this.patterns[this.current])this.patterns[this.current]=g.createPattern(SF.get(ZONES[this.current].tile),'repeat');if(this.patterns[this.current]){g.fillStyle=this.patterns[this.current];g.fillRect(this.cam.x,this.cam.y,this.w,this.h);}}
   const vis=o=>o&&o.x>this.cam.x-100&&o.x<this.cam.x+this.w+100&&o.y>this.cam.y-120&&o.y<this.cam.y+this.h+100;const list=[];z.obs.forEach(o=>{if(vis(o))list.push(o);});z.enemies.forEach(e=>{if(vis(e))list.push(e);});z.drops.forEach(d=>{if(vis(d))list.push(d);});list.push(p);
-  
-  // Agregar jugadores remotos a la lista de renderizado
   Multiplayer.getRemotePlayers().forEach(rp => {
     if(rp.zone === this.current) {
-      list.push({
-        x: rp.x, y: rp.y,
-        draw: (ctx) => {
-          ctx.fillStyle='rgba(0,0,0,0.3)';
-          ctx.beginPath();
-          ctx.ellipse(rp.x, rp.y, 12, 5, 0, 0, 7);
-          ctx.fill();
-          
-          ctx.save();
-          ctx.translate(rp.x, rp.y);
-          if(rp.dir === 'left') ctx.scale(-1, 1);
-          
-          const bob = Math.sin(Date.now()/100)*2;
-          ctx.drawImage(SF.get('hero_ally'), -16, -30+bob);
-          ctx.restore();
-          
-          // Nombre del jugador
-          ctx.font = '8px "Press Start 2P"';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#00ff88';
-          ctx.fillText('ALIADO', rp.x, rp.y - 40);
-        }
-      });
+      list.push({x: rp.x, y: rp.y, draw: (ctx) => {
+        ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(rp.x, rp.y, 12, 5, 0, 0, 7);ctx.fill();
+        ctx.save();ctx.translate(rp.x, rp.y);if(rp.dir === 'left') ctx.scale(-1, 1);
+        const bob = Math.sin(Date.now()/100)*2;ctx.drawImage(SF.get('hero_ally'), -16, -30+bob);ctx.restore();
+        ctx.font = '8px "Press Start 2P"';ctx.textAlign = 'center';ctx.fillStyle = '#00ff88';ctx.fillText('ALIADO', rp.x, rp.y - 40);
+      }});
     }
   });
-  
   z.portals.forEach(pt=>{if(vis(pt))list.push({x:pt.x,y:pt.y,draw:c=>{if(pt.isExit){c.drawImage(SF.get('cave_exit'),pt.x-24,pt.y-60);if(dist(p.x,p.y,pt.x,pt.y)<90){c.font='9px "Press Start 2P"';c.textAlign='center';c.fillStyle='#ffeb3b';c.fillText('[🔑] SALIR',pt.x,pt.y-70);}}else{const pu=1+Math.sin(Date.now()/300)*0.08;c.save();c.translate(pt.x,pt.y);c.scale(pu,pu);c.drawImage(SF.get('portal'),-24,-60);c.restore();if(dist(p.x,p.y,pt.x,pt.y)<90){c.font='9px "Press Start 2P"';c.textAlign='center';c.fillStyle='#7cfcff';c.fillText('[🔑] '+ZONES[pt.target].name,pt.x,pt.y-70);}}}});});
   z.npcs.forEach(n=>{if(vis(n))list.push({x:n.x,y:n.y,draw:c=>{c.drawImage(SF.get(n.kind==='bank'?'banker':'npc'),n.x-16,n.y-30);c.font='9px "Press Start 2P"';c.textAlign='center';c.fillStyle=n.kind==='bank'?'#7cfcff':'#ffeb3b';c.fillText(n.kind==='bank'?'BANQUERO':'MERCADER',n.x,n.y-40);if(dist(p.x,p.y,n.x,n.y)<70){c.fillStyle='#fff';c.fillText(n.kind==='bank'?'[🔑] BANCO':'[🔑] TIENDA',n.x,n.y-52);}}});});
   list.sort((a,b)=>a.y-b.y);list.forEach(o=>{try{o.draw(g);}catch(e){if(this.drawErr!==e.message){this.drawErr=e.message;this.log('ERROR DRAW: '+e.message,'#ff5555');}}});
