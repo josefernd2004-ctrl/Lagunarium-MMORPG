@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Classic MMORPG v10 - Multiplayer Sync</title>
+<title>Classic MMORPG v11 - Mejoras y Decoración</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -54,6 +54,51 @@
     .shop-row { display:flex; justify-content:space-between; align-items:center; background:#333; padding:5px; margin:2px 0; cursor:pointer; font-size:8px; border:1px solid #555; }
     .shop-row:hover, .shop-row:active { background:#555; border-color:#fff; }
     #tooltip { position:absolute; background:rgba(0,0,0,0.95); border:1px solid #ffd700; padding:6px; font-size:9px; pointer-events:none; display:none; z-index:100; white-space:pre; line-height:1.5; max-width: 250px; }
+        #mana-fill { background:#2196f3; width:100%; }
+    
+    #skills-bar {
+        bottom:80px; left:50%; transform:translateX(-50%);
+        display:flex; gap:5px; padding:6px;
+    }
+    .skill-slot {
+        width:48px; height:48px; background:#444; border:2px solid #666;
+        display:flex; align-items:center; justify-content:center;
+        font-size:20px; cursor:pointer; position:relative; overflow:hidden;
+    }
+    .skill-slot.ready { border-color:#2196f3; }
+    .skill-slot.locked { opacity:0.35; filter:grayscale(1); }
+    .skill-slot.no-mana { opacity:0.5; }
+    .skill-slot .cd-overlay {
+        position:absolute; bottom:0; left:0; right:0;
+        background:rgba(0,0,0,0.7); color:#fff;
+        font-size:9px; text-align:center; pointer-events:none;
+    }
+    .skill-slot .sk-key {
+        position:absolute; top:2px; left:4px; font-size:7px; color:#7cfcff;
+    }
+    .skill-slot .sk-lock {
+        position:absolute; bottom:2px; right:3px; font-size:7px; color:#ffaa55;
+    }
+    
+    #buff-icons {
+        position:fixed; top:100px; left:10px; display:flex; flex-direction:column; gap:4px; z-index:15;
+    }
+    .buff-icon {
+        background:rgba(0,0,0,0.7); border:2px solid; border-radius:4px;
+        padding:3px 6px; font-size:8px; color:#fff;
+    }
+    
+    .mobile-skill-btn {
+        position:fixed; width:56px; height:56px;
+        background:rgba(33,150,243,0.5); border:3px solid #2196f3;
+        border-radius:50%; display:none; align-items:center; justify-content:center;
+        font-size:22px; z-index:20; touch-action:none;
+        color:#fff; text-shadow:1px 1px 0 #000;
+    }
+    .mobile-skill-btn:active { transform:scale(0.9); background:rgba(33,150,243,0.9); }
+    #mskill-1 { bottom:280px; right:45px; }
+    #mskill-2 { bottom:230px; right:115px; }
+    #mskill-3 { bottom:280px; right:185px; }
     #controls-hint { position:absolute; bottom:15px; right:15px; font-size:8px; color:#ccc; text-align:right; line-height:1.8; text-shadow:1px 1px 0 #000; }
     .mobile-controls { display: none; }
     #joystick-container { position: fixed; bottom: 30px; left: 30px; width: 130px; height: 130px; background: rgba(255,255,255,0.08); border: 3px solid rgba(255,255,255,0.25); border-radius: 50%; z-index: 20; touch-action: none; }
@@ -110,6 +155,7 @@
 <div id="hud" class="win">
     <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span id="lvl">NV 1</span><span id="gold" style="color:#ffd700;">0 G</span></div>
     <div class="bar"><div id="hp-fill" class="fill"></div><div class="txt" id="hp-txt">100/100</div></div>
+    <div class="bar"><div id="mana-fill" class="fill"></div><div class="txt" id="mana-txt">50/50</div></div>
     <div class="bar" style="height:8px;"><div id="xp-fill" class="fill"></div></div>
     <div style="margin-top:5px;color:#aaa;">⚔<span id="dmg">10</span> 🛡<span id="def">0</span> 💥<span id="crit">0</span>% 👟<span id="spd">100</span>%</div>
 </div>
@@ -130,6 +176,15 @@
     <div class="slot" onclick="game.useHotbar(3)"><span class="key">4</span><span id="hb-3"></span><span class="qty" id="hb-q-3"></span></div>
 </div>
 
+<div id="skills-bar" class="win">
+    <div class="skill-slot" id="skill-0" onclick="game.useSkill(0)"><span class="sk-key">5</span>🔥<span class="cd-overlay" id="sk-cd-0"></span></div>
+    <div class="skill-slot" id="skill-1" onclick="game.useSkill(1)"><span class="sk-key">6</span>🌀<span class="cd-overlay" id="sk-cd-1"></span></div>
+    <div class="skill-slot" id="skill-2" onclick="game.useSkill(2)"><span class="sk-key">7</span>💚<span class="cd-overlay" id="sk-cd-2"></span></div>
+    <div class="skill-slot" id="skill-3" onclick="game.useSkill(3)"><span class="sk-key">8</span>🛡️<span class="cd-overlay" id="sk-cd-3"></span></div>
+    <div class="skill-slot" id="skill-4" onclick="game.useSkill(4)"><span class="sk-key">9</span>💢<span class="cd-overlay" id="sk-cd-4"></span></div>
+    <div class="skill-slot" id="skill-5" onclick="game.useSkill(5)"><span class="sk-key">0</span>☄️<span class="cd-overlay" id="sk-cd-5"></span></div>
+</div>
+<div id="buff-icons"></div>
 <div id="zone-title"></div>
 <div id="chat"></div>
 <div id="controls-hint">WASD: MOVER | CLICK/ESPACIO: ATACAR<br>I: INVENTARIO | E: TIENDA / BANCO / PORTALES<br>1-4: USAR OBJETO | SHIFT+CLICK: ASIGNAR</div>
@@ -177,6 +232,9 @@
     <div id="attack-btn">⚔️</div>
     <div id="inventory-btn" class="action-btn">🎒</div>
     <div id="interact-btn" class="action-btn">🔑</div>
+    <div id="mskill-1" class="mobile-skill-btn" onclick="game.useSkill(0)">🔥</div>
+    <div id="mskill-2" class="mobile-skill-btn" onclick="game.useSkill(1)">🌀</div>
+    <div id="mskill-3" class="mobile-skill-btn" onclick="game.useSkill(2)">💚</div>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -184,9 +242,7 @@
 <script>
 const TILE=40;
 
-// ===== CAMBIO 1: PRNG CON SEMILLA PARA MUNDO COMPARTIDO =====
 let seededRandom = null;
-
 function mulberry32(a) {
     return function() {
         a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -195,20 +251,12 @@ function mulberry32(a) {
         return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
 }
-
-function setWorldSeed(seed) {
-    seededRandom = mulberry32(seed);
-}
-
-function resetWorldSeed() {
-    seededRandom = null;
-}
-
+function setWorldSeed(seed) { seededRandom = mulberry32(seed); }
+function resetWorldSeed() { seededRandom = null; }
 function rand(a, b) {
     const r = seededRandom ? seededRandom() : Math.random();
     return r * (b - a) + a;
 }
-// ===== FIN PRNG =====
 
 const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
 
@@ -216,32 +264,19 @@ const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/
                  window.matchMedia('(max-width: 768px)').matches ||
                  window.matchMedia('(hover: none)').matches;
 
-if (isMobile) document.querySelectorAll('.mobile-controls').forEach(el => el.style.display = 'block');
+if (isMobile) {
+  document.querySelectorAll('.mobile-controls').forEach(el => el.style.display = 'block');
+  document.querySelectorAll('.mobile-skill-btn').forEach(el => el.style.display = 'flex');
+}
 
-// ==================== SISTEMA MULTIJUGADOR (CON SINCRONIZACIÓN DE ENEMIGOS) ====================
 const Multiplayer = {
-    peer: null,
-    conn: null,
-    isHost: false,
-    connected: false,
-    remotePlayers: {},
-    syncInterval: null,
-    enemySyncInterval: null,
-    worldSeed: null,
+    peer: null, conn: null, isHost: false, connected: false, remotePlayers: {},
+    syncInterval: null, enemySyncInterval: null, worldSeed: null,
     
     init() {
         this.peer = new Peer();
-        
-        this.peer.on('open', (id) => {
-            console.log('Peer ID:', id);
-        });
-        
-        this.peer.on('connection', (conn) => {
-            this.conn = conn;
-            this.isHost = true;
-            this.setupConnection();
-        });
-        
+        this.peer.on('open', (id) => { console.log('Peer ID:', id); });
+        this.peer.on('connection', (conn) => { this.conn = conn; this.isHost = true; this.setupConnection(); });
         this.peer.on('error', (err) => {
             console.error('Peer error:', err);
             game.log('❌ Error de conexión: ' + err.type, '#ff5555');
@@ -249,50 +284,28 @@ const Multiplayer = {
         });
     },
     
-    // CAMBIO 8: createRoom con semilla
     createRoom() {
-        // Generar semilla única para esta sala
         this.worldSeed = Math.floor(Math.random() * 2147483647);
-        
-        // Regenerar el mundo del host con esta semilla
         setWorldSeed(this.worldSeed);
-        
-        for (let id in game.zones) {
-            delete game.zones[id];
-        }
+        for (let id in game.zones) { delete game.zones[id]; }
         for (let id in ZONES) {
             if (ZONES[id].isCave) game.zones[id] = game.genCave(id);
             else game.zones[id] = game.genSurface(id);
         }
-        
         resetWorldSeed();
-        
-        // Recargar zona actual para aplicar cambios
         const currentZone = game.current;
         game.loadZone(currentZone);
-        
         game.log('🌍 Mundo generado con semilla: ' + this.worldSeed, '#7cfcff');
-        
         const roomId = this.generateRoomId();
-        
-        if (this.peer && !this.peer.destroyed) {
-            this.peer.destroy();
-        }
-        
+        if (this.peer && !this.peer.destroyed) { this.peer.destroy(); }
         this.peer = new Peer(roomId);
         this.isHost = true;
-        
         this.peer.on('open', (id) => {
             document.getElementById('room-code').textContent = id;
             this.updateStatus('Sala creada: ' + id);
             game.log('🎮 Sala creada: ' + id, '#64ed64');
         });
-        
-        this.peer.on('connection', (conn) => {
-            this.conn = conn;
-            this.setupConnection();
-        });
-        
+        this.peer.on('connection', (conn) => { this.conn = conn; this.setupConnection(); });
         this.peer.on('error', (err) => {
             console.error('Peer error:', err);
             this.updateStatus('❌ Error: ' + err.type);
@@ -302,17 +315,11 @@ const Multiplayer = {
     
     joinRoom() {
         const code = document.getElementById('join-code').value.toUpperCase().trim();
-        if (code.length !== 6) {
-            game.log('❌ Código inválido', '#ff5555');
-            return;
-        }
-        
+        if (code.length !== 6) { game.log('❌ Código inválido', '#ff5555'); return; }
         this.isHost = false;
         this.conn = this.peer.connect(code, { reliable: true });
         this.setupConnection();
         this.updateStatus('Conectando a ' + code + '...');
-        
-        // Timeout si no conecta en 15 segundos
         setTimeout(() => {
             if (!this.connected) {
                 this.updateStatus('❌ Timeout de conexión');
@@ -321,46 +328,23 @@ const Multiplayer = {
         }, 15000);
     },
     
-    // CAMBIO 3: setupConnection con envío de mundo
     setupConnection() {
         this.conn.on('open', () => {
             this.connected = true;
             this.updateStatus('✅ Conectado');
             game.log('✅ Jugador conectado', '#64ed64');
-            
-            // ⭐ SI ES HOST: Enviar semilla + estado de enemigos
             if (this.isHost) {
                 const z = game.cur();
                 const enemyData = z.enemies.map(e => ({
-                    id: e.id,
-                    x: e.x, y: e.y,
-                    type: e.type,
-                    hp: e.hp,
-                    maxHp: e.maxHp
+                    id: e.id, x: e.x, y: e.y, type: e.type, hp: e.hp, maxHp: e.maxHp
                 }));
-                
-                this.conn.send({
-                    type: 'world_init',
-                    seed: this.worldSeed,
-                    zone: game.current,
-                    enemies: enemyData
-                });
-                
+                this.conn.send({ type: 'world_init', seed: this.worldSeed, zone: game.current, enemies: enemyData });
                 game.log('📤 Mundo enviado al aliado', '#7cfcff');
             }
-            
             this.syncInterval = setInterval(() => this.sync(), 50);
-            
-            // ⭐ HOST: Sincronizar HP de enemigos cada 500ms
-            if (this.isHost) {
-                this.enemySyncInterval = setInterval(() => this.syncEnemies(), 500);
-            }
+            if (this.isHost) { this.enemySyncInterval = setInterval(() => this.syncEnemies(), 500); }
         });
-        
-        this.conn.on('data', (data) => {
-            this.handleMessage(data);
-        });
-        
+        this.conn.on('data', (data) => { this.handleMessage(data); });
         this.conn.on('close', () => {
             this.connected = false;
             this.remotePlayers = {};
@@ -373,63 +357,31 @@ const Multiplayer = {
     
     sync() {
         if (!this.connected) return;
-        
         const p = game.player;
-        const msg = {
-            type: 'position',
-            x: p.x,
-            y: p.y,
-            dir: p.dir,
-            zone: game.current,
-            hp: p.hp,
-            level: p.level
-        };
-        
+        const msg = { type: 'position', x: p.x, y: p.y, dir: p.dir, zone: game.current, hp: p.hp, level: p.level };
         this.conn.send(msg);
     },
     
-    // CAMBIO 4: Nueva función - Sincronizar HP de enemigos (solo host)
     syncEnemies() {
         if (!this.connected || !this.conn.open) return;
-        
         const z = game.cur();
-        const enemyUpdates = z.enemies
-            .filter(e => !e.dead)
-            .map(e => ({ id: e.id, hp: e.hp }));
-        
-        this.conn.send({
-            type: 'enemy_sync',
-            zone: game.current,
-            enemies: enemyUpdates
-        });
+        const enemyUpdates = z.enemies.filter(e => !e.dead).map(e => ({ id: e.id, hp: e.hp }));
+        this.conn.send({ type: 'enemy_sync', zone: game.current, enemies: enemyUpdates });
     },
     
-    // CAMBIO 4: Nueva función - Aplicar mundo del host (solo cliente)
     applyHostWorld(data) {
         game.log('📥 Recibiendo mundo del host...', '#7cfcff');
-        
-        // 1. Regenerar TODAS las zonas con la semilla del host
         setWorldSeed(data.seed);
-        
-        for (let id in game.zones) {
-            delete game.zones[id];
-        }
-        
+        for (let id in game.zones) { delete game.zones[id]; }
         for (let id in ZONES) {
             if (ZONES[id].isCave) game.zones[id] = game.genCave(id);
             else game.zones[id] = game.genSurface(id);
         }
-        
         resetWorldSeed();
-        
-        // 2. Sincronizar enemigos de la zona actual con los del host
         const z = game.zones[data.zone];
         if (z && data.enemies) {
             data.enemies.forEach(hostEnemy => {
-                const localEnemy = z.enemies.find(e => 
-                    Math.abs(e.x - hostEnemy.x) < 5 && 
-                    Math.abs(e.y - hostEnemy.y) < 5
-                );
+                const localEnemy = z.enemies.find(e => Math.abs(e.x - hostEnemy.x) < 5 && Math.abs(e.y - hostEnemy.y) < 5);
                 if (localEnemy) {
                     localEnemy.id = hostEnemy.id;
                     localEnemy.hp = hostEnemy.hp;
@@ -437,57 +389,29 @@ const Multiplayer = {
                 }
             });
         }
-        
-        // 3. Mover al jugador a la misma zona que el host
-        if (game.current !== data.zone) {
-            game.loadZone(data.zone);
-        }
-        
+        if (game.current !== data.zone) { game.loadZone(data.zone); }
         game.log('✅ Mundo sincronizado', '#64ed64');
     },
     
-    // CAMBIO 4: Nueva función - Aplicar actualización de HP de enemigos
     applyEnemySync(data) {
         if (game.current !== data.zone) return;
-        
         const z = game.cur();
         data.enemies.forEach(update => {
             const enemy = z.enemies.find(e => e.id === update.id);
-            if (enemy && !enemy.dead) {
-                enemy.hp = update.hp;
-            }
+            if (enemy && !enemy.dead) { enemy.hp = update.hp; }
         });
     },
     
-    // CAMBIO 5: handleMessage con nuevos tipos
     handleMessage(data) {
         switch(data.type) {
-            case 'position':
-                this.remotePlayers[data.zone] = data;
-                break;
-                
-            case 'world_init':
-                if (!this.isHost) {
-                    this.applyHostWorld(data);
-                }
-                break;
-                
-            case 'enemy_sync':
-                if (!this.isHost) {
-                    this.applyEnemySync(data);
-                }
-                break;
-                
+            case 'position': this.remotePlayers[data.zone] = data; break;
+            case 'world_init': if (!this.isHost) { this.applyHostWorld(data); } break;
+            case 'enemy_sync': if (!this.isHost) { this.applyEnemySync(data); } break;
             case 'attack':
                 if (game.current === data.zone) {
-                    game.particles.push({
-                        x: data.x, y: data.y,
-                        t: 'SWISH', c: '#fff',
-                        life: 0.5, vy: -20
-                    });
+                    game.particles.push({ x: data.x, y: data.y, t: 'SWISH', c: '#fff', life: 0.5, vy: -20 });
                 }
                 break;
-                
             case 'enemy_killed':
                 if (game.current === data.zone) {
                     const z = game.cur();
@@ -498,7 +422,6 @@ const Multiplayer = {
                     }
                 }
                 break;
-                
             case 'drop':
                 if (game.current === data.zone) {
                     game.cur().drops.push(new Drop(data.x, data.y, data.item));
@@ -507,23 +430,10 @@ const Multiplayer = {
         }
     },
     
-    sendAttack(x, y, zone) {
-        if (!this.connected) return;
-        this.conn.send({type: 'attack', x, y, zone});
-    },
+    sendAttack(x, y, zone) { if (!this.connected) return; this.conn.send({type: 'attack', x, y, zone}); },
+    sendEnemyKilled(enemyId, zone) { if (!this.connected) return; this.conn.send({type: 'enemy_killed', enemyId: enemyId, zone}); },
+    sendDrop(x, y, item, zone) { if (!this.connected) return; this.conn.send({type: 'drop', x, y, item, zone}); },
     
-    // CAMBIO 6: sendEnemyKilled usa ID
-    sendEnemyKilled(enemyId, zone) {
-        if (!this.connected) return;
-        this.conn.send({type: 'enemy_killed', enemyId: enemyId, zone});
-    },
-    
-    sendDrop(x, y, item, zone) {
-        if (!this.connected) return;
-        this.conn.send({type: 'drop', x, y, item, zone});
-    },
-    
-    // CAMBIO 9: disconnect limpia intervalos
     disconnect() {
         if (this.conn) this.conn.close();
         if (this.peer) this.peer.destroy();
@@ -538,27 +448,20 @@ const Multiplayer = {
         game.log('🔌 Desconectado', '#7cfcff');
     },
     
-    updateStatus(text) {
-        document.getElementById('connection-status').textContent = text;
-    },
+    updateStatus(text) { document.getElementById('connection-status').textContent = text; },
     
     generateRoomId() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let id = '';
-        for (let i = 0; i < 6; i++) {
-            id += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
+        for (let i = 0; i < 6; i++) { id += chars.charAt(Math.floor(Math.random() * chars.length)); }
         return id;
     },
     
-    getRemotePlayers() {
-        return Object.values(this.remotePlayers);
-    }
+    getRemotePlayers() { return Object.values(this.remotePlayers); }
 };
 
 Multiplayer.init();
 
-// ==================== JOYSTICK ====================
 const joystickContainer = document.getElementById('joystick-container');
 const joystickStick = document.getElementById('joystick-stick');
 let joystickActive = false, joystickTouchId = null;
@@ -602,7 +505,6 @@ document.getElementById('attack-btn').addEventListener('touchstart', (e) => { e.
 document.getElementById('inventory-btn').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (window.game) window.game.toggleInv(); }, {passive: false});
 document.getElementById('interact-btn').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (window.game) window.game.tryInteract(); }, {passive: false});
 
-// ==================== SAVE SYSTEM ====================
 const SaveSystem = {
     storageAvailable: false,
     init() { this.storageAvailable = this.checkLocalStorage(); },
@@ -624,7 +526,6 @@ const SaveSystem = {
 
 SaveSystem.init();
 
-// ==================== GAME DATA ====================
 const DB={
  pot_s:{name:'Pocion Peq',icon:'🧪',type:'consumable',heal:50,price:20},
  pot_m:{name:'Pocion Med',icon:'🍷',type:'consumable',heal:150,price:80},
@@ -682,7 +583,13 @@ const DB={
  ice_shard:{name:'Esquirla de Hielo',icon:'🧊',type:'junk',price:80},
  ember:{name:'Brasa',icon:'🕯️',type:'junk',price:90},
  flame_core:{name:'Nucleo de Llama',icon:'☀️',type:'junk',price:150},
- cyclops_eye:{name:'Ojo de Ciclope',icon:'🔮',type:'junk',price:200}
+ cyclops_eye:{name:'Ojo de Ciclope',icon:'🔮',type:'junk',price:200},
+ gem_up_1:{name:'Gema +1',icon:'💠',type:'upgrade',level:1,price:200},
+ gem_up_2:{name:'Gema +2',icon:'💠',type:'upgrade',level:2,price:500},
+ gem_up_3:{name:'Gema +3',icon:'💎',type:'upgrade',level:3,price:1000},
+ gem_up_4:{name:'Gema +4',icon:'💎',type:'upgrade',level:4,price:2500},
+ gem_up_5:{name:'Gema +5',icon:'💎',type:'upgrade',level:5,price:5000},
+ gem_up_6:{name:'Gema Legendaria',icon:'🌟',type:'upgrade',level:6,price:10000}
 };
 const sellVal=it=>it.type==='junk'?it.price:Math.floor(it.price*0.4);
 const isEquip=id=>DB[id]&&(DB[id].type==='weapon'||DB[id].type==='armor');
@@ -720,7 +627,12 @@ function genAffixes(req,rarity){
  }return out;
 }
 function makeEquip(id,rarity){const d=DB[id];return{uid:Date.now()+''+Math.floor(Math.random()*1e6),id,rarity:rarity||0,affixes:genAffixes(d.req||1,rarity||0)};}
-function equipName(inst){const d=DB[inst.id];return d.name+(inst.affixes&&inst.affixes.length?' '+inst.affixes[0].label:'');}
+function equipName(inst){
+  const d=DB[inst.id];
+  const raritySuffix = inst.affixes&&inst.affixes.length?' '+inst.affixes[0].label:'';
+  const upgradeSuffix = inst.upgradeLevel ? ` +${inst.upgradeLevel}` : '';
+  return d.name + raritySuffix + upgradeSuffix;
+}
 function instSell(inst){return Math.floor(sellVal(DB[inst.id])*RARITIES[inst.rarity].sell);}
 function affixLine(a){
  if(a.stat==='dmg')return`⚔ Daño +${a.val}`;if(a.stat==='def')return`🛡 Def +${a.val}`;
@@ -749,6 +661,17 @@ const ENEMIES={
  cyclops:{hp:4000,dmg:250,xp:2000,gold:[400,800],drops:['cyclops_eye','chest_cyc','eyebane'],spr:'cyclops',w:48,h:64},
  cycking:{hp:10000,dmg:320,xp:6000,gold:[800,1500],drops:['gem','chest_cyc','eyebane','helm_cyc'],spr:'cycking',w:56,h:72}
 };
+
+// ===== SISTEMA DE HABILIDADES =====
+const SKILLS=[
+ {id:'fireball',name:'Bola de Fuego',icon:'🔥',reqLevel:3,manaCost:15,cooldown:3,dmgMult:2.0,type:'projectile',desc:'Proyectil de fuego a distancia'},
+ {id:'whirlwind',name:'Corte Giratorio',icon:'🌀',reqLevel:6,manaCost:25,cooldown:5,dmgMult:1.5,type:'aoe',radius:90,desc:'Ataque en área alrededor'},
+ {id:'heal',name:'Curación',icon:'💚',reqLevel:8,manaCost:35,cooldown:12,healPct:0.30,type:'heal',desc:'Cura 30% de tu vida máxima'},
+ {id:'shield',name:'Escudo de Energía',icon:'🛡️',reqLevel:12,manaCost:30,cooldown:18,duration:8,type:'buff_shield',desc:'-50% daño recibido por 8s'},
+ {id:'berserk',name:'Furia',icon:'💢',reqLevel:15,manaCost:40,cooldown:20,duration:8,type:'buff_berserk',desc:'+100% daño por 8s'},
+ {id:'meteor',name:'Meteoro',icon:'☄️',reqLevel:20,manaCost:60,cooldown:25,dmgMult:5.0,type:'aoe',radius:130,desc:'Meteoro devastador en área'}
+];
+
 
 const ZONES={
  meadow:{name:'PRADERA DEL INICIO',rec:'Nv 1-4',tier:0,w:80,h:80,tile:'grass',obs:[['tree',.6],['rock',.4]],enemies:['slime','rat'],count:60,links:['forest','ice']},
@@ -829,6 +752,99 @@ const SF={cache:{},
   this.make('cave_floor2',TILE,TILE,g=>{const p=P(g);p(0,0,40,40,'#3a3a3a');p(5,5,8,2,'#2a2a2a');p(25,15,6,3,'#2a2a2a');p(8,8,4,3,'#555');p(28,28,5,4,'#555');p(18,22,3,3,'#2e4a2e');p(33,10,3,3,'#2e4a2e');});
   this.make('cave_wall',TILE,TILE,g=>{const p=P(g);p(0,0,40,40,'#1a1a1a');p(2,2,36,20,'#4a4a4a');p(2,2,36,4,'#5a5a5a');p(2,18,36,4,'#2a2a2a');p(8,6,6,4,'#3a3a3a');p(24,10,8,5,'#3a3a3a');});
   this.make('cave_wall2',TILE,TILE,g=>{const p=P(g);p(0,0,40,40,'#1a1a1a');p(2,2,36,20,'#4a4a4a');p(2,2,36,4,'#5a5a5a');p(2,18,36,4,'#2a2a2a');p(10,8,3,3,'#ffd700');p(13,11,2,2,'#ffc107');p(26,7,2,2,'#4fc3f7');p(28,9,3,3,'#81d4fa');});
+  // ===== NUEVOS SPRITES DE DECORACIÓN =====
+    this.make('abandoned_house',144,120,g=>{const p=P(g);
+    p(12,60,120,60,'#5d4037');p(15,63,114,54,'#795548');
+    p(18,30,12,38,'#6d4c41');p(36,22,18,45,'#795548');p(60,27,30,40,'#6d4c41');p(96,18,30,50,'#795548');
+    g.fillStyle='#3e2723';g.beginPath();g.moveTo(12,30);g.lineTo(72,3);g.lineTo(132,30);g.fill();
+    g.fillStyle='#4e342e';g.beginPath();g.moveTo(18,27);g.lineTo(72,8);g.lineTo(126,27);g.fill();
+    p(45,45,9,12,'#2a1a10');p(82,52,12,15,'#2a1a10');p(105,38,8,10,'#2a1a10');
+    p(68,42,15,15,'#1a1a1a');p(68,42,15,2,'#5d4037');p(75,42,2,15,'#5d4037');
+    p(54,68,21,38,'#4e342e');p(56,70,18,34,'#3e2723');p(72,82,2,5,'#ffd700');
+    p(30,33,3,22,'#2e7d32');p(33,38,3,18,'#388e3c');p(112,30,3,27,'#2e7d32');
+    p(22,112,12,5,'#8d6e63');p(90,114,15,5,'#6d4c41');p(112,111,9,6,'#795548');
+  });
+  this.make('ruin_wall',72,72,g=>{const p=P(g);
+    p(6,30,60,42,'#5d4037');p(9,33,54,36,'#795548');
+    p(15,15,12,22,'#6d4c41');p(30,21,15,17,'#795548');p(48,12,12,26,'#6d4c41');
+    p(21,42,8,12,'#2a1a10');p(42,45,9,15,'#2a1a10');
+    p(3,66,66,6,'#4e342e');
+  });
+  this.make('grave',32,40,g=>{const p=P(g);
+    g.fillStyle='#757575';g.beginPath();g.arc(16,12,10,Math.PI,0);g.fill();
+    p(6,12,20,20,'#9e9e9e');p(8,14,16,16,'#bdbdbd');
+    p(15,16,2,10,'#424242');p(12,19,8,2,'#424242');
+    p(2,32,28,6,'#3e2723');p(4,30,24,3,'#5d4037');
+    p(4,28,2,4,'#2e7d32');p(24,28,2,4,'#388e3c');
+  });
+  this.make('barrel',24,32,g=>{const p=P(g);
+    p(4,4,16,24,'#6d4c41');p(6,6,12,20,'#8d6e63');
+    p(3,8,18,2,'#4e342e');p(3,16,18,2,'#4e342e');p(3,24,18,2,'#4e342e');
+    p(8,10,2,2,'#3e2723');p(14,18,2,2,'#3e2723');
+  });
+  this.make('crate',32,32,g=>{const p=P(g);
+    p(2,2,28,28,'#6d4c41');p(4,4,24,24,'#8d6e63');
+    p(2,2,28,2,'#5d4037');p(2,28,28,2,'#5d4037');p(2,2,2,28,'#5d4037');p(28,2,2,28,'#5d4037');
+    p(15,2,2,28,'#5d4037');p(2,15,28,2,'#5d4037');
+    p(14,14,4,4,'#424242');
+  });
+  this.make('cart_broken',96,48,g=>{const p=P(g);
+    p(12,15,72,6,'#5d4037');p(15,21,66,12,'#6d4c41');p(15,21,66,3,'#8d6e63');
+    g.strokeStyle='#4e342e';g.lineWidth=3;g.beginPath();g.arc(81,33,12,0,7);g.stroke();
+    p(78,30,6,6,'#6d4c41');
+    p(6,30,18,5,'#795548');p(60,33,12,5,'#6d4c41');
+    p(30,33,45,3,'#3e2723');
+  });
+  this.make('well',72,72,g=>{const p=P(g);
+    g.fillStyle='#757575';g.beginPath();g.ellipse(36,48,30,15,0,0,7);g.fill();
+    g.fillStyle='#9e9e9e';g.beginPath();g.ellipse(36,45,27,12,0,0,7);g.fill();
+    g.fillStyle='#1a1a1a';g.beginPath();g.ellipse(36,45,21,9,0,0,7);g.fill();
+    p(9,18,54,6,'#5d4037');p(6,21,60,3,'#6d4c41');
+    p(12,6,48,3,'#4e342e');
+    p(12,24,6,27,'#5d4037');p(54,24,6,27,'#5d4037');
+    p(36,9,2,36,'#d7ccc8');
+    p(32,42,9,6,'#3e2723');
+  });
+  this.make('signpost',24,48,g=>{const p=P(g);
+    p(10,12,4,36,'#5d4037');
+    p(2,8,20,10,'#8d6e63');p(4,10,16,6,'#a1887f');
+    p(6,11,2,1,'#3e2723');p(10,11,6,1,'#3e2723');p(6,13,8,1,'#3e2723');
+    p(11,10,2,2,'#424242');p(11,16,2,2,'#424242');
+  });
+  this.make('campfire',32,24,g=>{const p=P(g);
+    p(4,16,24,4,'#4e342e');p(8,14,16,4,'#5d4037');
+    p(2,18,4,4,'#757575');p(26,18,4,4,'#757575');p(14,20,4,4,'#616161');
+    g.fillStyle='#ff5722';g.beginPath();g.moveTo(16,4);g.lineTo(22,14);g.lineTo(10,14);g.fill();
+    g.fillStyle='#ff9800';g.beginPath();g.moveTo(16,7);g.lineTo(20,14);g.lineTo(12,14);g.fill();
+    g.fillStyle='#ffeb3b';g.fillRect(15,10,2,4);
+  });
+  this.make('hay_bale',40,32,g=>{const p=P(g);
+    g.fillStyle='#f9a825';g.beginPath();g.ellipse(20,16,18,12,0,0,7);g.fill();
+    g.fillStyle='#fbc02d';g.beginPath();g.ellipse(20,14,16,10,0,0,7);g.fill();
+    for(let i=0;i<8;i++){p(8+i*3,8,1,16,'#f57f17');}
+    p(4,14,32,2,'#5d4037');p(4,18,32,2,'#5d4037');
+  });
+  this.make('broken_fence',48,24,g=>{const p=P(g);
+    p(4,8,3,16,'#6d4c41');p(20,10,3,14,'#6d4c41');p(40,6,3,18,'#6d4c41');
+    p(7,12,13,2,'#8d6e63');p(23,14,8,2,'#8d6e63');
+    p(7,18,8,2,'#8d6e63');p(30,16,10,2,'#8d6e63');
+  });
+  this.make('dead_tree',72,108,g=>{const p=P(g);
+    p(30,45,12,63,'#4e342e');p(33,48,6,57,'#5d4037');
+    g.strokeStyle='#3e2723';g.lineWidth=3;
+    g.beginPath();g.moveTo(36,48);g.lineTo(12,27);g.lineTo(3,15);g.stroke();
+    g.beginPath();g.moveTo(36,45);g.lineTo(60,21);g.lineTo(69,9);g.stroke();
+    g.beginPath();g.moveTo(36,60);g.lineTo(15,48);g.stroke();
+    g.beginPath();g.moveTo(36,57);g.lineTo(57,42);g.stroke();
+    p(24,102,6,6,'#4e342e');p(42,102,6,6,'#4e342e');
+  });
+  this.make('gem_upgrade',16,16,g=>{
+    g.fillStyle='rgba(224,64,251,0.3)';g.beginPath();g.arc(8,8,7,0,7);g.fill();
+    g.fillStyle='#e040fb';g.beginPath();g.moveTo(8,1);g.lineTo(14,6);g.lineTo(11,14);g.lineTo(5,14);g.lineTo(2,6);g.closePath();g.fill();
+    g.fillStyle='#f06292';g.beginPath();g.moveTo(8,3);g.lineTo(12,7);g.lineTo(9,11);g.fill();
+    g.fillStyle='#fff';g.fillRect(6,5,2,2);
+  });
+  // ===== FIN NUEVOS SPRITES =====
  }};
 
 class WObj{
@@ -839,13 +855,31 @@ class WObj{
 
 class Player{
  constructor(){this.x=400;this.y=400;this.level=1;this.xp=0;this.maxXp=100;this.gold=0;this.hp=100;this.maxHp=100;
+  this.mana=50;this.maxMana=50;
   this.equip={helmet:null,chest:null,legs:null,boots:null,shield:null,weapon:null};
-  this.inventory=[];this.hotbar=[null,null,null,null];this.dir='down';this.atkTimer=0;this.hurtTimer=0;this.moving=false;}
+  this.inventory=[];this.hotbar=[null,null,null,null];this.dir='down';this.atkTimer=0;this.hurtTimer=0;this.moving=false;
+  this.skillCooldowns=[0,0,0,0,0,0];
+  this.buffs={shield:0,berserk:0};}
  getStats(){let dmg=5+this.level*2,def=0,hpB=0,spd=0,crit=0;
   for(let k in this.equip){const it=this.equip[k];if(it&&DB[it.id]){const d=DB[it.id];
-   dmg+=d.dmg||0;def+=d.def||0;hpB+=d.hp||0;spd+=d.spd||0;crit+=d.crit||0;
-   (it.affixes||[]).forEach(a=>{if(a.stat==='dmg')dmg+=a.val;if(a.stat==='def')def+=a.val;if(a.stat==='hp')hpB+=a.val;if(a.stat==='spd')spd+=a.val;if(a.stat==='crit')crit+=a.val;});}}
+   const upLvl = it.upgradeLevel || 0;
+   const upMult = 1 + (upLvl * 0.15);
+   dmg+=Math.floor((d.dmg||0)*upMult);
+   def+=Math.floor((d.def||0)*upMult);
+   hpB+=Math.floor((d.hp||0)*upMult);
+   spd+=(d.spd||0);
+   crit+=(d.crit||0) + upLvl;
+   (it.affixes||[]).forEach(a=>{
+     if(a.stat==='dmg')dmg+=Math.floor(a.val*upMult);
+     if(a.stat==='def')def+=Math.floor(a.val*upMult);
+     if(a.stat==='hp')hpB+=Math.floor(a.val*upMult);
+     if(a.stat==='spd')spd+=a.val;
+     if(a.stat==='crit')crit+=a.val;
+   });}}
+  if(this.buffs.berserk>0) dmg=Math.floor(dmg*2);
   this.maxHp=100+this.level*10+hpB;if(this.hp>this.maxHp)this.hp=this.maxHp;
+  this.maxMana=50+this.level*5;
+  if(this.mana>this.maxMana)this.mana=this.maxMana;
   return{dmg,def,speed:200*(1+spd/100),crit};}
  update(dt,input){const s=this.getStats();let dx=0,dy=0;
   if(input.keys['w'])dy=-1;if(input.keys['s'])dy=1;if(input.keys['a'])dx=-1;if(input.keys['d'])dx=1;
@@ -856,8 +890,25 @@ class Player{
    if(Math.abs(dx)>Math.abs(dy))this.dir=dx>0?'right':'left';else this.dir=dy>0?'down':'up';
    game.move(this,dx,dy,10,8);}
   if(this.atkTimer>0)this.atkTimer-=dt;if(this.hurtTimer>0)this.hurtTimer-=dt;
-  if(this.hp<this.maxHp)this.hp=Math.min(this.maxHp,this.hp+this.maxHp*0.01*dt);}
+  if(this.hp<this.maxHp)this.hp=Math.min(this.maxHp,this.hp+this.maxHp*0.01*dt);
+  // Regen de maná: 3% por segundo
+  if(this.mana<this.maxMana)this.mana=Math.min(this.maxMana,this.mana+this.maxMana*0.03*dt);
+  // Cooldowns de skills
+  for(let i=0;i<6;i++){if(this.skillCooldowns[i]>0)this.skillCooldowns[i]-=dt;}
+  // Duración de buffs
+  if(this.buffs.shield>0)this.buffs.shield-=dt;
+  if(this.buffs.berserk>0)this.buffs.berserk-=dt;}
  draw(g){g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(this.x,this.y,12,5,0,0,7);g.fill();
+  // Aura de escudo
+  if(this.buffs.shield>0){
+    g.strokeStyle='rgba(33,150,243,0.6)';g.lineWidth=3;
+    g.beginPath();g.arc(this.x,this.y-14,22+Math.sin(Date.now()/200)*2,0,7);g.stroke();
+  }
+  // Aura de furia
+  if(this.buffs.berserk>0){
+    g.strokeStyle='rgba(255,60,60,0.6)';g.lineWidth=2;
+    g.beginPath();g.arc(this.x,this.y-14,18+Math.sin(Date.now()/150)*3,0,7);g.stroke();
+  }
   g.save();g.translate(this.x,this.y);if(this.dir==='left')g.scale(-1,1);
   if(this.hurtTimer>0&&Math.floor(Date.now()/80)%2===0)g.globalAlpha=0.5;
   const bob=this.moving?Math.sin(Date.now()/100)*2:0;
@@ -874,11 +925,10 @@ class Player{
   targets.forEach(e=>{if(!e.dead&&dist(hx,hy,e.x,e.y-14)<45){let dmg=s.dmg;const crit=s.crit>0&&Math.random()*100<s.crit;if(crit)dmg*=2;e.takeDamage(dmg,crit);}});}
  addItem(id,count=1){if(!DB[id])return;if(isEquip(id)){this.inventory.push(makeEquip(id,0));return;}
   const ex=this.inventory.find(i=>i.id===id&&!i.uid);if(ex)ex.count+=count;else this.inventory.push({id,count});
-  if(DB[id].type==='consumable'){for(let i=0;i<4;i++){if(!this.hotbar[i]){this.hotbar[i]={id};break;}if(this.hotbar[i].id===id)break;}}}
+  if(DB[id].type==='consumable' || DB[id].type==='upgrade'){for(let i=0;i<4;i++){if(!this.hotbar[i]){this.hotbar[i]={id};break;}if(this.hotbar[i].id===id)break;}}}
  consumeItem(id){const s=this.inventory.find(x=>x.id===id&&!x.uid);if(!s)return;s.count--;if(s.count<=0){this.inventory.splice(this.inventory.indexOf(s),1);this.hotbar=this.hotbar.map(h=>h&&h.id===id?null:h);}}
 }
 
-// CAMBIO 2: Enemy con ID único
 class Enemy{
  constructor(x,y,type,id){
   const d=ENEMIES[type];
@@ -888,7 +938,7 @@ class Enemy{
  update(dt){const p=game.player,dd=dist(this.x,this.y,p.x,p.y);
   if(this.atkT>0)this.atkT-=dt;if(this.lunge>0)this.lunge-=dt;
   if(this.state==='idle'){if(dd<250)this.state='chase';else{this.timer-=dt;if(this.timer<=0){this.timer=rand(1,3);this.wvx=rand(-1,1)*40;this.wvy=rand(-1,1)*40;}game.move(this,this.wvx*dt,this.wvy*dt,10,8);if(this.hp<this.maxHp)this.hp=Math.min(this.maxHp,this.hp+5*dt);}}
-  else if(this.state==='chase'){if(dd>600)this.state='return';else if(dd<=this.d.h*0.9+10){if(this.atkT<=0){this.atkT=1.0;this.lunge=0.25;const s=p.getStats(),dmg=Math.max(1,this.d.dmg-s.def);p.hp-=dmg;p.hurtTimer=0.4;game.particles.push({x:p.x,y:p.y-40,t:`-${dmg}`,c:'#ff4444',life:1,vy:-30});if(p.hp<=0)game.respawn();game.updateUI();}}else{const a=Math.atan2(p.y-this.y,p.x-this.x);game.move(this,Math.cos(a)*80*dt,Math.sin(a)*80*dt,10,8);}}
+  else if(this.state==='chase'){if(dd>600)this.state='return';else if(dd<=this.d.h*0.9+10){if(this.atkT<=0){this.atkT=1.0;this.lunge=0.25;const s=p.getStats(),dmg=Math.max(1,this.d.dmg-s.def);if(p.buffs.shield>0)dmg=Math.max(1,Math.floor(dmg*0.5));p.hp-=dmg;p.hurtTimer=0.4;game.particles.push({x:p.x,y:p.y-40,t:`-${dmg}`,c:'#ff4444',life:1,vy:-30});if(p.hp<=0)game.respawn();game.updateUI();}}else{const a=Math.atan2(p.y-this.y,p.x-this.x);game.move(this,Math.cos(a)*80*dt,Math.sin(a)*80*dt,10,8);}}
   else{const a=Math.atan2(this.sy-this.y,this.sx-this.x);game.move(this,Math.cos(a)*80*dt,Math.sin(a)*80*dt,10,8);this.hp=Math.min(this.maxHp,this.hp+20*dt);if(dist(this.x,this.y,this.sx,this.sy)<20)this.state='idle';}}
  draw(g){g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(this.x,this.y,this.d.w*0.4,5,0,0,7);g.fill();
   const bob=this.state==='chase'?Math.sin(Date.now()/120)*2:Math.sin(Date.now()/300)*1;
@@ -911,13 +961,13 @@ class Drop{
 
 const game={
  canvas:document.getElementById('game'),ctx:null,w:0,h:0,cam:{x:0,y:0},
- player:new Player(),zones:{},current:'meadow',particles:[],ambient:[],input:{keys:{}},last:0,mmBase:null,portalCd:0,patterns:{},lastErr:'',drawErr:'',bank:[],saveT:0,
+  player:new Player(),zones:{},current:'meadow',particles:[],ambient:[],projectiles:[],aoeEffects:[],input:{keys:{}},last:0,mmBase:null,portalCd:0,patterns:{},lastErr:'',drawErr:'',bank:[],saveT:0,
  cur(){return this.zones[this.current];},
  uiOpen(){return['inv-win','shop-win','bank-win'].some(id=>document.getElementById(id).style.display==='block');},
  save(){
    try{
      const p=this.player;
-     const saveData={p:{level:p.level,xp:p.xp,maxXp:p.maxXp,gold:p.gold,hp:p.hp,inventory:p.inventory,equip:p.equip,hotbar:p.hotbar},bank:this.bank,timestamp:Date.now()};
+     const saveData={p:{level:p.level,xp:p.xp,maxXp:p.maxXp,gold:p.gold,hp:p.hp,mana:p.mana,inventory:p.inventory,equip:p.equip,hotbar:p.hotbar},bank:this.bank,timestamp:Date.now()};
      const success=SaveSystem.save('mmorpg_v10',saveData);
      if(success){this.showSaveIndicator('💾 GUARDADO');return true;}
      else{this.showSaveIndicator('❌ ERROR',true);return false;}
@@ -933,19 +983,21 @@ const game={
      const data=SaveSystem.load('mmorpg_v10');
      if(!data)return false;
      const p=this.player;
-     const fixEntry=s=>{if(!s||!DB[s.id])return null;if(s.uid)return{uid:s.uid,id:s.id,rarity:s.rarity||0,affixes:Array.isArray(s.affixes)?s.affixes:[]};if(isEquip(s.id)){const arr=[];for(let i=0;i<(s.count||1);i++)arr.push(makeEquip(s.id,0));return arr;}return{id:s.id,count:s.count||1};};
+     const fixEntry=s=>{if(!s||!DB[s.id])return null;if(s.uid)return{uid:s.uid,id:s.id,rarity:s.rarity||0,affixes:Array.isArray(s.affixes)?s.affixes:[],upgradeLevel:s.upgradeLevel||0};if(isEquip(s.id)){const arr=[];for(let i=0;i<(s.count||1);i++)arr.push(makeEquip(s.id,0));return arr;}return{id:s.id,count:s.count||1};};
      if(data.p){p.level=data.p.level||1;p.xp=data.p.xp||0;p.maxXp=data.p.maxXp||100;p.gold=data.p.gold||0;
        p.inventory=(data.p.inventory||[]).map(fixEntry).filter(Boolean).flat();
        p.equip={helmet:null,chest:null,legs:null,boots:null,shield:null,weapon:null};
-       for(let k in p.equip){const v=(data.p.equip||{})[k];if(typeof v==='string'&&DB[v])p.equip[k]=makeEquip(v,0);else if(v&&v.uid&&DB[v.id])p.equip[k]={uid:v.uid,id:v.id,rarity:v.rarity||0,affixes:v.affixes||[]};}
-       p.hotbar=Array.isArray(data.p.hotbar)?data.p.hotbar:[null,null,null,null];p.hp=data.p.hp||100;}
+       for(let k in p.equip){const v=(data.p.equip||{})[k];if(typeof v==='string'&&DB[v])p.equip[k]=makeEquip(v,0);else if(v&&v.uid&&DB[v.id])p.equip[k]={uid:v.uid,id:v.id,rarity:v.rarity||0,affixes:v.affixes||[],upgradeLevel:v.upgradeLevel||0};}
+       p.hotbar=Array.isArray(data.p.hotbar)?data.p.hotbar:[null,null,null,null];p.hp=data.p.hp||100;p.mana=data.p.mana||50;}
      if(Array.isArray(data.bank))this.bank=data.bank.map(fixEntry).filter(Boolean).flat();
      return true;
    }catch(e){return false;}
  },
  init(){SF.init();this.ctx=this.canvas.getContext('2d');this.resize();
   window.addEventListener('resize',()=>this.resize());
-  window.addEventListener('keydown',e=>{this.input.keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='i')this.toggleInv();if(e.key.toLowerCase()==='e'&&!this.uiOpen())this.tryInteract();if(e.key===' ')this.player.attack();if(e.key>='1'&&e.key<='4')this.useHotbar(+e.key-1);});
+  window.addEventListener('keydown',e=>{this.input.keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='i')this.toggleInv();if(e.key.toLowerCase()==='e'&&!this.uiOpen())this.tryInteract();if(e.key===' ')this.player.attack();   if(e.key>='1'&&e.key<='4')this.useHotbar(+e.key-1);
+   if(e.key==='5')this.useSkill(0);if(e.key==='6')this.useSkill(1);if(e.key==='7')this.useSkill(2);
+   if(e.key==='8')this.useSkill(3);if(e.key==='9')this.useSkill(4);if(e.key==='0')this.useSkill(5);});
   window.addEventListener('keyup',e=>this.input.keys[e.key.toLowerCase()]=false);
   this.canvas.addEventListener('mousedown',ev=>{if(ev.button===0)this.player.attack();});
   const grid=document.getElementById('inv-grid');
@@ -962,15 +1014,32 @@ const game={
   const safe=[{x:w/2,y:h/2},...portals.map(p=>({x:p.x,y:p.y}))];if(id==='meadow')safe.push({x:w-200,y:h-200});
   for(let i=0;i<250;i++){let x=rand(60,w-60),y=rand(60,h-60);if(safe.some(s=>dist(x,y,s.x,s.y)<200))continue;
    let r=Math.random(),acc=0,type=c.obs[0][0];for(const[t,pw]of c.obs){acc+=pw;if(r<acc){type=t;break;}}
-   const hbMap={tree:{ox:0,oy:-6,hw:8,hh:8},pine:{ox:0,oy:-6,hw:7,hh:8},snowpine:{ox:0,oy:-6,hw:7,hh:8},rock:{ox:0,oy:-8,hw:18,hh:8},rock2:{ox:0,oy:-8,hw:18,hh:8},icerock:{ox:0,oy:-8,hw:18,hh:8},volrock:{ox:0,oy:-8,hw:18,hh:8},cycrock:{ox:0,oy:-8,hw:20,hh:10},column:{ox:0,oy:-8,hw:10,hh:10},cactus:{ox:0,oy:-8,hw:6,hh:8}};
-   const hMap={tree:64,pine:72,snowpine:72,rock:40,rock2:40,icerock:40,volrock:40,cycrock:48,column:64,cactus:48};
-   const wMap={tree:64,pine:64,snowpine:64,rock:64,rock2:64,icerock:64,volrock:64,cycrock:64,column:32,cactus:40};
+   const hbMap={tree:{ox:0,oy:-6,hw:8,hh:8},pine:{ox:0,oy:-6,hw:7,hh:8},snowpine:{ox:0,oy:-6,hw:7,hh:8},rock:{ox:0,oy:-8,hw:18,hh:8},rock2:{ox:0,oy:-8,hw:18,hh:8},icerock:{ox:0,oy:-8,hw:18,hh:8},volrock:{ox:0,oy:-8,hw:18,hh:8},cycrock:{ox:0,oy:-8,hw:20,hh:10},column:{ox:0,oy:-8,hw:10,hh:10},cactus:{ox:0,oy:-8,hw:6,hh:8},abandoned_house:{ox:0,oy:-30,hw:45,hh:20},ruin_wall:{ox:0,oy:-15,hw:27,hh:12},grave:{ox:0,oy:-8,hw:10,hh:6},barrel:{ox:0,oy:-8,hw:8,hh:6},crate:{ox:0,oy:-8,hw:12,hh:8},cart_broken:{ox:0,oy:-10,hw:38,hh:8},well:{ox:0,oy:-15,hw:22,hh:12},signpost:{ox:0,oy:-10,hw:5,hh:5},campfire:{ox:0,oy:-6,hw:10,hh:6},hay_bale:{ox:0,oy:-8,hw:15,hh:8},broken_fence:{ox:0,oy:-6,hw:20,hh:5},dead_tree:{ox:0,oy:-15,hw:18,hh:15}};
+   const hMap={tree:64,pine:72,snowpine:72,rock:40,rock2:40,icerock:40,volrock:40,cycrock:48,column:64,cactus:48,abandoned_house:120,ruin_wall:72,grave:40,barrel:32,crate:32,cart_broken:48,well:72,signpost:48,campfire:24,hay_bale:32,broken_fence:24,dead_tree:108};
+   const wMap={tree:64,pine:64,snowpine:64,rock:64,rock2:64,icerock:64,volrock:64,cycrock:64,column:32,cactus:40,abandoned_house:144,ruin_wall:72,grave:32,barrel:24,crate:32,cart_broken:96,well:72,signpost:24,campfire:32,hay_bale:40,broken_fence:48,dead_tree:72};
    obs.push(new WObj(x,y,type,type,wMap[type],hMap[type],hbMap[type]));}
-  const decoTables={meadow:[['flower',.6],['bush',.25],['mushroom',.15]],forest:[['mushroom',.4],['web',.25],['log',.15],['bush',.2]],desert:[['skull',.4],['drybush',.4],['bones',.2]],ice:[['snowpile',.5],['icecrystal',.35],['bones',.15]],fire:[['lavapool',.5],['bones',.3],['skull',.2]],cyclops:[['skull',.4],['bones',.4],['rock',.2]]};
-  const sizes={flower:[16,16],bush:[32,24],mushroom:[16,16],log:[48,16],web:[24,24],skull:[16,12],drybush:[32,24],bones:[24,16],snowpile:[48,20],icecrystal:[24,32],lavapool:[40,24],rock:[64,40]};
+  const decoTables={
+    meadow:[['flower',.3],['bush',.15],['mushroom',.1],['signpost',.1],['grave',.05],['campfire',.05],['hay_bale',.08],['barrel',.07],['crate',.05],['abandoned_house',.03],['broken_fence',.02]],
+    forest:[['mushroom',.2],['web',.15],['log',.1],['bush',.1],['dead_tree',.1],['ruin_wall',.08],['campfire',.05],['cart_broken',.05],['barrel',.05],['grave',.05],['abandoned_house',.05],['broken_fence',.02]],
+    desert:[['skull',.25],['drybush',.25],['bones',.15],['ruin_wall',.1],['grave',.05],['signpost',.05],['barrel',.05],['cart_broken',.05],['campfire',.03],['abandoned_house',.02]],
+    ice:[['snowpile',.35],['icecrystal',.25],['bones',.1],['dead_tree',.08],['signpost',.05],['campfire',.05],['barrel',.05],['cart_broken',.05],['abandoned_house',.02]],
+    fire:[['lavapool',.35],['bones',.2],['skull',.15],['ruin_wall',.1],['dead_tree',.08],['campfire',.05],['abandoned_house',.05],['cart_broken',.02]],
+    cyclops:[['skull',.2],['bones',.25],['rock',.15],['ruin_wall',.15],['grave',.08],['abandoned_house',.08],['dead_tree',.05],['signpost',.02],['cart_broken',.02]]
+  };
+    const sizes={
+    flower:[16,16],bush:[32,24],mushroom:[16,16],log:[48,16],web:[24,24],
+    skull:[16,12],drybush:[32,24],bones:[24,16],snowpile:[48,20],
+    icecrystal:[24,32],lavapool:[40,24],rock:[64,40],
+    abandoned_house:[144,120],ruin_wall:[72,72],grave:[32,40],
+    barrel:[24,32],crate:[32,32],cart_broken:[96,48],
+    well:[72,72],signpost:[24,48],campfire:[32,24],
+    hay_bale:[40,32],broken_fence:[48,24],dead_tree:[72,108]
+  };
   const table=decoTables[id];if(table){for(let i=0;i<140;i++){let x=rand(40,w-40),y=rand(40,h-40);if(safe.some(s=>dist(x,y,s.x,s.y)<120))continue;
    let r=Math.random(),acc=0,type=table[0][0];for(const[t,pw]of table){acc+=pw;if(r<acc){type=t;break;}}
-   const extra=(type==='lavapool')?{isLight:true,lightCol:'255,110,40'}:null;obs.push(new WObj(x,y,type,type,sizes[type][0],sizes[type][1],null,extra));}}
+   const lightTypes = {'lavapool':{isLight:true,lightCol:'255,110,40'},'campfire':{isLight:true,lightCol:'255,160,60'}};
+   const extra = lightTypes[type] || null;
+   obs.push(new WObj(x,y,type,type,sizes[type][0],sizes[type][1],null,extra));}}
   if(id==='meadow')obs.push(new WObj(w-200,h-200,'entrance','cave_entrance',80,80,null));
   const enemies=[];for(let i=0;i<c.count;i++){let x=rand(80,w-80),y=rand(80,h-80);if(dist(x,y,w/2,h/2)<300)continue;enemies.push(new Enemy(x,y,c.enemies[~~rand(0,c.enemies.length)]));}
   const npcs=id==='meadow'?[{x:w/2+80,y:h/2,kind:'shop'},{x:w/2+160,y:h/2+70,kind:'bank'}]:[];
@@ -1002,10 +1071,26 @@ const game={
   for(const o of z.obs){if(!o.hb)continue;if(Math.abs(x-(o.x+o.hb.ox))<o.hb.hw+hw&&Math.abs(y-(o.y+o.hb.oy))<o.hb.hh+hh)return true;}return false;},
  move(e,dx,dy,hw,hh){const z=this.cur();if(!this.collides(e.x+dx,e.y,hw,hh))e.x+=dx;if(!this.collides(e.x,e.y+dy,hw,hh))e.y+=dy;e.x=Math.max(20,Math.min(e.x,z.w-20));e.y=Math.max(30,Math.min(e.y,z.h-10));},
  onKill(e){const d=e.d,p=this.player,z=this.cur();p.xp+=d.xp;const g=~~rand(d.gold[0],d.gold[1]);p.gold+=g;this.log(`+${d.xp} XP, +${g} G`,'#ffd700');
-  // CAMBIO 7: Enviar ID del enemigo en lugar de coordenadas
   if(Multiplayer.connected) Multiplayer.sendEnemyKilled(e.id, z.id);
   while(p.xp>=p.maxXp){p.xp-=p.maxXp;p.level++;p.maxXp=~~(p.maxXp*1.5);p.getStats();p.hp=p.maxHp;this.log(`¡NIVEL ${p.level}!`,'#00ff00');this.save();}
-  if(Math.random()<0.45){const dropId=d.drops[~~rand(0,d.drops.length)];let item;if(isEquip(dropId)){const rarity=rollRarity(ZONES[z.id].tier||0);item=makeEquip(dropId,rarity);if(rarity>=2)this.log(`✨ ¡Drop ${RARITIES[rarity].name.toUpperCase()}! ${equipName(item)}`,RARITIES[rarity].color);}else item={id:dropId};z.drops.push(new Drop(e.x,e.y,item));
+  
+  // Drop de gemas de mejora (5% probabilidad)
+  if(Math.random() < 0.05) {
+    const zoneTier = ZONES[z.id].tier || 0;
+    let gemId;
+    if(zoneTier <= 1) gemId = 'gem_up_1';
+    else if(zoneTier === 2) gemId = Math.random() < 0.7 ? 'gem_up_1' : 'gem_up_2';
+    else if(zoneTier === 3) gemId = Math.random() < 0.5 ? 'gem_up_2' : 'gem_up_3';
+    else if(zoneTier === 4) gemId = Math.random() < 0.5 ? 'gem_up_3' : 'gem_up_4';
+    else if(zoneTier === 5) gemId = Math.random() < 0.5 ? 'gem_up_4' : 'gem_up_5';
+    else gemId = Math.random() < 0.7 ? 'gem_up_5' : 'gem_up_6';
+    
+    z.drops.push(new Drop(e.x, e.y, {id: gemId}));
+    this.log(`💎 ¡${DB[gemId].name} apareció!`,'#e040fb');
+    this.updateUI();
+  }
+  // Drop rate reducido: 25% base (antes era 45%)
+  else if(Math.random()<0.25){const dropId=d.drops[~~rand(0,d.drops.length)];let item;if(isEquip(dropId)){const rarity=rollRarity(ZONES[z.id].tier||0);item=makeEquip(dropId,rarity);if(rarity>=2)this.log(`✨ ¡Drop ${RARITIES[rarity].name.toUpperCase()}! ${equipName(item)}`,RARITIES[rarity].color);}else item={id:dropId};z.drops.push(new Drop(e.x,e.y,item));
     if(Multiplayer.connected) Multiplayer.sendDrop(e.x, e.y, item, z.id);
   }
   setTimeout(()=>{if(z.enemies.length<ZONES[z.id].count){const floors=[];if(z.isCave&&z.tiles){for(let y=0;y<z.h/TILE;y++)for(let x=0;x<z.w/TILE;x++)if(z.tiles[y][x]===0)floors.push({x,y});}else floors.push({x:rand(80,z.w-80)/TILE,y:rand(80,z.h-80)/TILE});if(floors.length){const t=floors[~~rand(0,floors.length)];z.enemies.push(new Enemy(t.x*TILE+TILE/2,t.y*TILE+TILE/2,ZONES[z.id].enemies[~~rand(0,ZONES[z.id].enemies.length)]));}}},5000);this.updateUI();},
@@ -1031,14 +1116,197 @@ const game={
 
  toggleInv(){const el=document.getElementById('inv-win');el.style.display=el.style.display==='block'?'none':'block';if(el.style.display==='block')this.renderInv();},
  renderInv(){this.hideTT();const p=this.player;for(let s in p.equip){const el=document.getElementById('eq-'+s),it=p.equip[s];if(it&&DB[it.id]){el.innerHTML=DB[it.id].icon;el.className='eq-slot filled';el.style.borderColor=RARITIES[it.rarity||0].color;el.title=equipName(it)+' (click para quitar)';}else{el.innerHTML='';el.className='eq-slot';el.style.borderColor='';el.title=s.toUpperCase();}}const g=document.getElementById('inv-grid');g.innerHTML='';p.inventory.forEach((slot,i)=>{const d=DB[slot.id];if(!d)return;const div=document.createElement('div');div.className='item'+(slot.uid?' r'+slot.rarity:'');div.dataset.idx=i;div.innerHTML=`${d.icon}${!slot.uid&&slot.count>1?`<span class="qty">${slot.count}</span>`:''}`;g.appendChild(div);});},
- clickItem(idx,shift){try{const p=this.player;const slot=p.inventory[idx];if(!slot)return;const d=DB[slot.id];if(!d)return;if(slot.uid){this.equipInstance(idx);return;}if(shift&&d.type==='consumable'){for(let h=0;h<4;h++){if(!p.hotbar[h]||p.hotbar[h].id===d.id){p.hotbar[h]={id:d.id};this.log(`${d.name} → barra ${h+1}`,'#7cfcff');break;}}this.updateUI();return;}if(d.type==='consumable'){p.hp=Math.min(p.maxHp,p.hp+d.heal);p.consumeItem(d.id);this.log(`Usado: ${d.name} (+${d.heal} HP)`,'#7cfc7c');this.updateUI();}else{this.log('Véndelo en la tienda (🔑) o guárdalo en el banco','#aaa');}}catch(err){this.log('ERROR CLICK: '+err.message,'#ff5555');console.error(err);}},
+  clickItem(idx,shift){try{
+   const p=this.player;const slot=p.inventory[idx];if(!slot)return;const d=DB[slot.id];if(!d)return;
+   
+   if(d.type==='upgrade' && slot.count>0){
+     const upgradeableItems = [];
+     if(p.equip.weapon) upgradeableItems.push({slot:'weapon',item:p.equip.weapon,loc:'📌 Equipado'});
+     ['helmet','chest','legs','boots','shield'].forEach(s => {
+       if(p.equip[s]) upgradeableItems.push({slot:s,item:p.equip[s],loc:'📌 Equipado'});
+     });
+     p.inventory.forEach((invSlot, invIdx) => {
+       if(invSlot.uid && invIdx !== idx) {
+         const invD = DB[invSlot.id];
+         if(invD && (invD.type==='weapon' || invD.type==='armor')) {
+           upgradeableItems.push({slot:null,item:invSlot,loc:'🎒 Mochila',invIdx:invIdx});
+         }
+       }
+     });
+     
+     if(upgradeableItems.length === 0){
+       this.log('❌ No tienes armas ni armaduras para mejorar','#ff5555');return;
+     }
+     const validTargets = upgradeableItems.filter(t => {
+       const cl = t.item.upgradeLevel || 0;
+       return d.level === cl + 1;
+     });
+     if(validTargets.length === 0){
+       this.log(`❌ Ningún item puede recibir Gema +${d.level}`,'#ff5555');return;
+     }
+     if(validTargets.length === 1){
+       this.doUpgrade(validTargets[0], slot, d);return;
+     }
+     this.showUpgradeSelector(validTargets, slot, d);
+     return;
+   }
+   
+   if(slot.uid){this.equipInstance(idx);return;}
+   if(shift&&d.type==='consumable'){
+     for(let h=0;h<4;h++){
+       if(!p.hotbar[h]||p.hotbar[h].id===d.id){p.hotbar[h]={id:d.id};this.log(`${d.name} → barra ${h+1}`,'#7cfcff');break;}
+     }
+     this.updateUI();return;
+   }
+   if(d.type==='consumable'){
+     p.hp=Math.min(p.maxHp,p.hp+d.heal);p.consumeItem(d.id);
+     this.log(`Usado: ${d.name} (+${d.heal} HP)`,'#7cfc7c');this.updateUI();
+   } else if(d.type==='upgrade'){
+     this.log('💠 Click para seleccionar item a mejorar','#aaa');
+   } else {
+     this.log('Véndelo en la tienda (🔑) o guárdalo en el banco','#aaa');
+   }
+ }catch(err){this.log('ERROR CLICK: '+err.message,'#ff5555');console.error(err);}},
+ 
+ doUpgrade(target, gemSlot, gemData){
+   const p=this.player;const item=target.item;
+   const successRates=[1,1,0.8,0.6,0.4,0.25];
+   const successRate=successRates[gemData.level-1]||0.5;
+   const success=Math.random()<successRate;
+   p.consumeItem(gemSlot.id);
+   if(success){
+     item.upgradeLevel=gemData.level;
+     this.log(`✨ ¡MEJORA EXITOSA! ${equipName(item)} ahora es +${gemData.level}`,'#e040fb');
+     this.save();
+   } else {
+     this.log(`💥 Mejora fallida en ${equipName(item)}. Perdiste la gema.`,'#ff5555');
+   }
+   this.updateUI();
+ },
+ 
+ showUpgradeSelector(targets, gemSlot, gemData){
+   let panel=document.getElementById('upgrade-selector');
+   if(!panel){
+     panel=document.createElement('div');panel.id='upgrade-selector';
+     panel.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.95);border:3px solid #e040fb;padding:15px;border-radius:10px;z-index:300;max-width:350px;width:90%;max-height:70vh;overflow-y:auto;font-family:"Press Start 2P",cursive;';
+     document.body.appendChild(panel);
+   }
+   let html=`<div style="text-align:center;margin-bottom:10px;"><span style="color:#e040fb;font-size:11px;">SELECCIONA ITEM A MEJORAR</span><br><span style="font-size:8px;color:#aaa;">Usando: ${gemData.icon} ${gemData.name}</span></div>`;
+   targets.forEach((target,i)=>{
+     const item=target.item;const d=DB[item.id];const name=equipName(item);
+     const color=RARITIES[item.rarity||0].color;
+     const typeIcon=d.type==='weapon'?'⚔️':'🛡️';
+     html+=`<div onclick="game.selectUpgradeTarget(${i})" style="background:#333;border:2px solid ${color};padding:8px;margin:5px 0;cursor:pointer;border-radius:5px;display:flex;justify-content:space-between;align-items:center;"><span style="color:${color};font-size:8px;">${typeIcon} ${name}</span><span style="font-size:7px;color:#aaa;">${target.loc}</span></div>`;
+   });
+   html+=`<button onclick="document.getElementById('upgrade-selector').style.display='none'" style="width:100%;padding:10px;margin-top:10px;background:#333;border:2px solid #666;color:#fff;font-family:'Press Start 2P',cursive;font-size:8px;cursor:pointer;border-radius:5px;">CANCELAR</button>`;
+   panel.innerHTML=html;panel.style.display='block';
+   this._upTargets=targets;this._upGem=gemSlot;this._upData=gemData;
+ },
+ 
+ selectUpgradeTarget(index){
+   const target=this._upTargets[index];const gem=this._upGem;const data=this._upData;
+   document.getElementById('upgrade-selector').style.display='none';
+   if(target&&gem&&data) this.doUpgrade(target,gem,data);
+   this._upTargets=null;this._upGem=null;this._upData=null;
+ },
  equipInstance(idx){try{const p=this.player;const inst=p.inventory[idx];if(!inst||!inst.uid)return;const d=DB[inst.id];if(p.level<(d.req||1)){this.log(`🔒 ${equipName(inst)}: necesitas nivel ${d.req} (tienes ${p.level})`,'#ffaa55');return;}p.inventory.splice(idx,1);const old=p.equip[d.slot];p.equip[d.slot]=inst;if(old)p.inventory.push(old);this.log(`✅ Equipado: ${equipName(inst)} [${RARITIES[inst.rarity].name}]`,RARITIES[inst.rarity].color);this.updateUI();const el=document.getElementById('eq-'+d.slot);if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}this.save();}catch(err){this.log('ERROR EQUIP: '+err.message,'#ff5555');console.error(err);}},
  unequip(s){try{const p=this.player,id=p.equip[s];if(!id)return;p.equip[s]=null;p.inventory.push(id);this.log(`Desequipado: ${equipName(id)}`,'#aaa');this.updateUI();this.save();}catch(err){this.log('ERROR UNEQUIP: '+err.message,'#ff5555');}},
- showTT(e,slot){const tt=document.getElementById('tooltip');const d=DB[slot.id];let t='';if(slot.uid){t+=`${equipName(slot)}\n[${RARITIES[slot.rarity].name}]\n`;if(d.dmg)t+=`⚔ Daño +${d.dmg}\n`;if(d.def)t+=`🛡 Def +${d.def}\n`;if(d.hp)t+=`❤ HP +${d.hp}\n`;if(d.spd)t+=`👟 Vel +${d.spd}%\n`;if(d.crit)t+=`💥 Crit +${d.crit}%\n`;(slot.affixes||[]).forEach(a=>{t+=affixLine(a)+'\n';});if(d.req)t+=`Req: Nv ${d.req}\n`;t+=`Venta: ${instSell(slot)} G`;}else{t+=`${d.name}\n`;if(d.dmg)t+=`⚔ Daño +${d.dmg}\n`;if(d.def)t+=`🛡 Def +${d.def}\n`;if(d.hp)t+=`❤ HP +${d.hp}\n`;if(d.spd)t+=`👟 Vel +${d.spd}%\n`;if(d.crit)t+=`💥 Crit +${d.crit}%\n`;if(d.req)t+=`Req: Nv ${d.req}\n`;if(d.heal)t+=`Cura ${d.heal} HP\n`;t+=`Venta: ${sellVal(d)} G`;}tt.innerText=t;tt.style.borderColor=slot.uid?RARITIES[slot.rarity].color:'#ffd700';tt.style.display='block';const ttW=250,ttH=200;let left=(e.pageX||e.clientX||0)+12,top=(e.pageY||e.clientY||0)+12;if(left+ttW>window.innerWidth)left=window.innerWidth-ttW-10;if(top+ttH>window.innerHeight)top=window.innerHeight-ttH-10;tt.style.left=Math.max(5,left)+'px';tt.style.top=Math.max(5,top)+'px';},
+ showTT(e,slot){const tt=document.getElementById('tooltip');const d=DB[slot.id];let t='';if(slot.uid){t+=`${equipName(slot)}\n[${RARITIES[slot.rarity].name}]\n`;if(slot.upgradeLevel)t+=`🔧 Mejora: +${slot.upgradeLevel}\n`;if(d.dmg){const upLvl=slot.upgradeLevel||0;const upMult=1+(upLvl*0.15);t+=`⚔ Daño +${Math.floor(d.dmg*upMult)}\n`;}if(d.def){const upLvl=slot.upgradeLevel||0;const upMult=1+(upLvl*0.15);t+=`🛡 Def +${Math.floor(d.def*upMult)}\n`;}if(d.hp){const upLvl=slot.upgradeLevel||0;const upMult=1+(upLvl*0.15);t+=`❤ HP +${Math.floor(d.hp*upMult)}\n`;}if(d.spd)t+=`👟 Vel +${d.spd}%\n`;if(d.crit){const upLvl=slot.upgradeLevel||0;t+=`💥 Crit +${d.crit+upLvl}%\n`;}(slot.affixes||[]).forEach(a=>{t+=affixLine(a)+'\n';});if(d.req)t+=`Req: Nv ${d.req}\n`;t+=`Venta: ${instSell(slot)} G`;}else{t+=`${d.name}\n`;if(d.type==='upgrade'){t+=`💠 Gema de mejora +${d.level}\n`;t+=`🎯 Uso: Click con arma equipada\n`;const successRates = [100, 100, 80, 60, 40, 25];t+=`📊 Éxito: ${successRates[d.level-1]}%\n`;}else{if(d.dmg)t+=`⚔ Daño +${d.dmg}\n`;if(d.def)t+=`🛡 Def +${d.def}\n`;if(d.hp)t+=`❤ HP +${d.hp}\n`;if(d.spd)t+=`👟 Vel +${d.spd}%\n`;if(d.crit)t+=`💥 Crit +${d.crit}%\n`;if(d.req)t+=`Req: Nv ${d.req}\n`;if(d.heal)t+=`Cura ${d.heal} HP\n`;}t+=`Venta: ${sellVal(d)} G`;}tt.innerText=t;tt.style.borderColor=slot.uid?RARITIES[slot.rarity].color:(d.type==='upgrade'?'#e040fb':'#ffd700');tt.style.display='block';const ttW=250,ttH=200;let left=(e.pageX||e.clientX||0)+12,top=(e.pageY||e.clientY||0)+12;if(left+ttW>window.innerWidth)left=window.innerWidth-ttW-10;if(top+ttH>window.innerHeight)top=window.innerHeight-ttH-10;tt.style.left=Math.max(5,left)+'px';tt.style.top=Math.max(5,top)+'px';},
  hideTT(){document.getElementById('tooltip').style.display='none';},
+
+ // ===== SISTEMA DE HABILIDADES =====
+ useSkill(idx){
+   const p=this.player;const sk=SKILLS[idx];if(!sk)return;
+   if(this.uiOpen())return;
+   if(p.level<sk.reqLevel){this.log(`🔒 ${sk.name}: requiere nivel ${sk.reqLevel}`,'#ffaa55');return;}
+   if(p.skillCooldowns[idx]>0){return;}
+   if(p.mana<sk.manaCost){this.log(`❌ Maná insuficiente (${Math.floor(p.mana)}/${sk.manaCost})`,'#2196f3');return;}
+   
+   p.mana-=sk.manaCost;
+   p.skillCooldowns[idx]=sk.cooldown;
+   const s=p.getStats();
+   
+   if(sk.type==='projectile'){
+     let vx=0,vy=0;
+     if(p.dir==='right')vx=1;if(p.dir==='left')vx=-1;if(p.dir==='down')vy=1;if(p.dir==='up')vy=-1;
+     this.projectiles.push({x:p.x,y:p.y-14,vx:vx*300,vy:vy*300,dmg:Math.floor(s.dmg*sk.dmgMult),life:1.5,c:'#ff5722',r:8});
+     this.log(`🔥 ${sk.name}!`,'#ff9800');
+   }
+   else if(sk.type==='aoe'){
+     const dmg=Math.floor(s.dmg*sk.dmgMult);
+     const z=this.cur();
+     z.enemies.forEach(e=>{
+       if(!e.dead&&dist(p.x,p.y,e.x,e.y)<sk.radius){
+         const crit=s.crit>0&&Math.random()*100<s.crit;
+         e.takeDamage(crit?dmg*2:dmg,crit);
+       }
+     });
+     // Efecto visual de área
+     this.aoeEffects.push({x:p.x,y:p.y,radius:sk.radius,life:0.4,maxLife:0.4,c:sk.id==='meteor'?'#ff5722':'#2196f3'});
+     if(sk.id==='meteor'){
+       this.particles.push({x:p.x,y:p.y-60,t:'☄️',c:'#ff5722',life:0.5,vy:80});
+       this.log(`☄️ ¡METEORO!`,'#ff5722');
+     } else {
+       this.log(`🌀 ${sk.name}!`,'#2196f3');
+     }
+   }
+   else if(sk.type==='heal'){
+     const healAmt=Math.floor(p.maxHp*sk.healPct);
+     p.hp=Math.min(p.maxHp,p.hp+healAmt);
+     this.particles.push({x:p.x,y:p.y-40,t:`+${healAmt}`,c:'#4caf50',life:1,vy:-30});
+     this.aoeEffects.push({x:p.x,y:p.y,radius:40,life:0.5,maxLife:0.5,c:'#4caf50'});
+     this.log(`💚 Curación +${healAmt} HP`,'#4caf50');
+   }
+   else if(sk.type==='buff_shield'){
+     p.buffs.shield=sk.duration;
+     this.particles.push({x:p.x,y:p.y-40,t:'🛡️',c:'#2196f3',life:1,vy:-20});
+     this.log(`🛡️ Escudo activo ${sk.duration}s`,'#2196f3');
+   }
+   else if(sk.type==='buff_berserk'){
+     p.buffs.berserk=sk.duration;
+     this.particles.push({x:p.x,y:p.y-40,t:'💢',c:'#ff4444',life:1,vy:-20});
+     this.log(`💢 Furia activa ${sk.duration}s`,'#ff4444');
+   }
+   this.updateUI();
+ },
+ 
+ updateProjectiles(dt){
+   const z=this.cur();const p=this.player;
+   this.projectiles.forEach(pr=>{
+     pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.life-=dt;
+     // Colisión con enemigos
+     z.enemies.forEach(e=>{
+       if(!e.dead&&pr.life>0&&dist(pr.x,pr.y,e.x,e.y-14)<25){
+         e.takeDamage(pr.dmg,false);
+         this.particles.push({x:pr.x,y:pr.y,t:'💥',c:'#ff9800',life:0.3,vy:-10});
+         pr.life=0;
+       }
+     });
+   });
+   this.projectiles=this.projectiles.filter(pr=>pr.life>0);
+ },
+ 
+ drawProjectiles(g){
+   this.projectiles.forEach(pr=>{
+     g.fillStyle=pr.c;
+     g.beginPath();g.arc(pr.x,pr.y,pr.r,0,7);g.fill();
+     g.fillStyle='rgba(255,152,0,0.5)';
+     g.beginPath();g.arc(pr.x-pr.vx*0.02,pr.y-pr.vy*0.02,pr.r*0.7,0,7);g.fill();
+   });
+   this.aoeEffects.forEach(e=>{
+     const alpha=e.life/e.maxLife;
+     g.strokeStyle=e.c;g.globalAlpha=alpha;g.lineWidth=4;
+     g.beginPath();g.arc(e.x,e.y,e.radius*(1-(e.life/e.maxLife)*0.3),0,7);g.stroke();
+     g.globalAlpha=1;
+   });
+   this.aoeEffects.forEach(e=>e.life-=0.016);
+   this.aoeEffects=this.aoeEffects.filter(e=>e.life>0);
+ },
+ 
+
  useHotbar(i){const ref=this.player.hotbar[i];if(!ref)return;const d=DB[ref.id];if(this.player.inventory.find(x=>x.id===ref.id&&!x.uid)&&d.type==='consumable'){this.player.hp=Math.min(this.player.maxHp,this.player.hp+d.heal);this.player.consumeItem(ref.id);this.log(`Usado: ${d.name}`,'#7cfc7c');this.updateUI();}},
  openShop(){document.getElementById('shop-win').style.display='block';this.renderShop();},closeShop(){document.getElementById('shop-win').style.display='none';},
- renderShop(){const p=this.player;document.getElementById('shop-gold').textContent=p.gold+' G';const b=document.getElementById('shop-buy');b.innerHTML='';['pot_s','pot_m','pot_l','dagger','sword_iron','mace','staff','sword_fire','warhammer','axe_demon','excalibur','iceblade','firebrand','hood','helm_iron','helm_knight','helm_king','helm_dragon','helm_ice','helm_fire','robe','chest_plate','chest_knight','chest_dragon','chest_ice','chest_fire','legs_leather','legs_chain','legs_plate','legs_dragon','boots_runner','boots_wind','boots_plate','boots_dragon','boots_ice','shield_round','shield_tower','shield_dragon','shield_fire'].forEach(id=>{const d=DB[id];const lock=(d.req&&p.level<d.req)?'🔒':'';const r=document.createElement('div');r.className='shop-row';r.innerHTML=`<span>${d.icon} ${lock} ${d.name}${d.req?` <span style="color:#ff8888">Nv${d.req}</span>`:''}</span><span style="color:#ffd700">${d.price}G</span>`;r.onclick=()=>this.buyItem(id);b.appendChild(r);});const s=document.getElementById('shop-sell');s.innerHTML='';p.inventory.forEach((slot,i)=>{const d=DB[slot.id];if(!d)return;const val=slot.uid?instSell(slot):sellVal(d);const nm=slot.uid?equipName(slot):`${d.name} x${slot.count}`;const col=slot.uid?RARITIES[slot.rarity].color:'#fff';const r=document.createElement('div');r.className='shop-row';r.innerHTML=`<span style="color:${col}">${d.icon} ${nm}</span><span style="color:#ffd700">+${val}G</span>`;r.onclick=()=>this.sellIdx(i);s.appendChild(r);});if(!s.children.length)s.innerHTML='<div style="font-size:8px;color:#aaa;padding:5px;">Nada que vender</div>';},
+ renderShop(){const p=this.player;document.getElementById('shop-gold').textContent=p.gold+' G';const b=document.getElementById('shop-buy');b.innerHTML='';['pot_s','pot_m','pot_l','dagger','sword_iron','mace','staff','sword_fire','warhammer','axe_demon','excalibur','iceblade','firebrand','hood','helm_iron','helm_knight','helm_king','helm_dragon','helm_ice','helm_fire','robe','chest_plate','chest_knight','chest_dragon','chest_ice','chest_fire','legs_leather','legs_chain','legs_plate','legs_dragon','boots_runner','boots_wind','boots_plate','boots_dragon','boots_ice','shield_round','shield_tower','shield_dragon','shield_fire','gem_up_1','gem_up_2','gem_up_3','gem_up_4','gem_up_5','gem_up_6'].forEach(id=>{const d=DB[id];const lock=(d.req&&p.level<d.req)?'🔒':'';const r=document.createElement('div');r.className='shop-row';r.innerHTML=`<span>${d.icon} ${lock} ${d.name}${d.req?` <span style="color:#ff8888">Nv${d.req}</span>`:''}</span><span style="color:#ffd700">${d.price}G</span>`;r.onclick=()=>this.buyItem(id);b.appendChild(r);});const s=document.getElementById('shop-sell');s.innerHTML='';p.inventory.forEach((slot,i)=>{const d=DB[slot.id];if(!d)return;const val=slot.uid?instSell(slot):sellVal(d);const nm=slot.uid?equipName(slot):`${d.name} x${slot.count}`;const col=slot.uid?RARITIES[slot.rarity].color:'#fff';const r=document.createElement('div');r.className='shop-row';r.innerHTML=`<span style="color:${col}">${d.icon} ${nm}</span><span style="color:#ffd700">+${val}G</span>`;r.onclick=()=>this.sellIdx(i);s.appendChild(r);});if(!s.children.length)s.innerHTML='<div style="font-size:8px;color:#aaa;padding:5px;">Nada que vender</div>';},
  buyItem(id){const p=this.player,d=DB[id];if(!d)return;if(p.gold<d.price){this.log('Oro insuficiente','#ff5555');return;}p.gold-=d.price;if(isEquip(id))p.inventory.push(makeEquip(id,0));else p.addItem(id);this.log(`Comprado: ${d.name}${(d.req&&p.level<d.req)?' (🔒 usable en Nv '+d.req+')':''}`,'#7cfcff');this.updateUI();this.save();},
  sellIdx(i){const p=this.player;const slot=p.inventory[i];if(!slot)return;const d=DB[slot.id];const val=slot.uid?instSell(slot):sellVal(d);if(slot.uid)p.inventory.splice(i,1);else p.consumeItem(slot.id);p.gold+=val;this.log(`Vendido: ${slot.uid?equipName(slot):d.name} +${val}G`,'#ffd700');this.updateUI();this.save();},
  log(m,c){const d=document.createElement('div');d.className='msg';d.style.color=c;d.innerText=m;const l=document.getElementById('chat');l.prepend(d);while(l.children.length>8)l.lastChild.remove();},
@@ -1053,8 +1321,35 @@ const game={
   Multiplayer.getRemotePlayers().forEach(rp => {if(rp.zone === this.current){g.fillStyle='#00ff88';g.fillRect(rp.x*s-2,rp.y*s-2,5,5);}});
   g.fillStyle='#ff5555';z.enemies.forEach(e=>g.fillRect(e.x*s-1,e.y*s-1,2,2));g.fillStyle='#fff';z.drops.forEach(d=>g.fillRect(d.x*s,d.y*s,1,1));g.fillStyle='#000';g.fillRect(this.player.x*s-2,this.player.y*s-2,5,5);g.fillStyle='#ffff00';g.fillRect(this.player.x*s-1,this.player.y*s-1,3,3);},
 
- updateUI(){const p=this.player,s=p.getStats();document.getElementById('hp-fill').style.width=(Math.max(0,p.hp)/p.maxHp*100)+'%';document.getElementById('hp-txt').textContent=`${Math.max(0,~~p.hp)}/${p.maxHp}`;document.getElementById('xp-fill').style.width=(p.xp/p.maxXp*100)+'%';document.getElementById('lvl').textContent=`NV ${p.level}`;document.getElementById('gold').textContent=`${p.gold} G`;document.getElementById('dmg').textContent=s.dmg;document.getElementById('def').textContent=s.def;document.getElementById('crit').textContent=s.crit;document.getElementById('spd').textContent=~~(s.speed/200*100);
+ updateUI(){const p=this.player,s=p.getStats();document.getElementById('hp-fill').style.width=(Math.max(0,p.hp)/p.maxHp*100)+'%';document.getElementById('hp-txt').textContent=`${Math.max(0,~~p.hp)}/${p.maxHp}`;document.getElementById('mana-fill').style.width=(p.mana/p.maxMana*100)+'%';document.getElementById('mana-txt').textContent=`${~~p.mana}/${p.maxMana}`;
   for(let i=0;i<4;i++){const ref=p.hotbar[i],inv=ref?p.inventory.find(x=>x.id===ref.id&&!x.uid):null;document.getElementById('hb-'+i).textContent=inv?DB[ref.id].icon:'';document.getElementById('hb-q-'+i).textContent=inv?inv.count:'';if(ref&&!inv)p.hotbar[i]=null;}
+
+  SKILLS.forEach((sk,i)=>{
+    const el=document.getElementById('skill-'+i);
+    const cdEl=document.getElementById('sk-cd-'+i);
+    if(!el)return;
+    el.classList.remove('ready','locked','no-mana');
+    if(p.level<sk.reqLevel){
+      el.classList.add('locked');
+      cdEl.innerHTML=`<span class="sk-lock">Nv${sk.reqLevel}</span>`;
+      cdEl.style.height='auto';
+    } else if(p.skillCooldowns[i]>0){
+      cdEl.textContent=Math.ceil(p.skillCooldowns[i]);
+      cdEl.style.height=(p.skillCooldowns[i]/sk.cooldown*100)+'%';
+    } else if(p.mana<sk.manaCost){
+      el.classList.add('no-mana');
+      cdEl.textContent='';cdEl.style.height='0';
+    } else {
+      el.classList.add('ready');
+      cdEl.textContent='';cdEl.style.height='0';
+    }
+  });
+  const buffEl=document.getElementById('buff-icons');
+  let buffHtml='';
+  if(p.buffs.shield>0)buffHtml+=`<div class="buff-icon" style="border-color:#2196f3;">🛡️ ${Math.ceil(p.buffs.shield)}s</div>`;
+  if(p.buffs.berserk>0)buffHtml+=`<div class="buff-icon" style="border-color:#ff4444;">💢 ${Math.ceil(p.buffs.berserk)}s</div>`;
+  buffEl.innerHTML=buffHtml;
+
   if(document.getElementById('inv-win').style.display==='block')this.renderInv();if(document.getElementById('shop-win').style.display==='block')this.renderShop();if(document.getElementById('bank-win').style.display==='block')this.renderBank();},
 
  loop(ts){const dt=Math.min((ts-this.last)/1000,0.1);this.last=ts;try{this.step(dt);}catch(err){if(this.lastErr!==err.message){this.lastErr=err.message;this.log('ERROR BUCLE: '+err.message,'#ff5555');console.error(err);}}requestAnimationFrame(t=>this.loop(t));},
@@ -1063,6 +1358,7 @@ const game={
   this.cam.x=Math.max(0,Math.min(p.x-this.w/2,Math.max(0,z.w-this.w)));this.cam.y=Math.max(0,Math.min(p.y-this.h/2,Math.max(0,z.h-this.h)));
   z.enemies.forEach(e=>e.update(dt));z.enemies=z.enemies.filter(e=>!e.dead);z.drops.forEach(d=>d.update(dt));z.drops=z.drops.filter(d=>!d.dead);
   this.particles.forEach(q=>{q.y+=q.vy*dt;q.life-=dt;});this.particles=this.particles.filter(q=>q.life>0);if(this.portalCd>0)this.portalCd-=dt;
+  this.updateProjectiles(dt);
   this.saveT+=dt;if(this.saveT>15){this.saveT=0;this.save();}
   if(Math.random()<dt*3){const cols={meadow:'#fff59d',forest:'#81c784',desert:'#e6c87a',dungeon:'#80deea',ice:'#ffffff',fire:'#ff7043',cyclops:'#c5cae9'};const vy=z.isCave?rand(-15,-5):(this.current==='ice'?rand(5,15):(this.current==='fire'?rand(-20,-8):rand(-8,8)));this.ambient.push({x:this.cam.x+rand(0,this.w),y:this.cam.y+rand(0,this.h),vx:rand(-10,10),vy:vy,life:rand(1,2.5),c:cols[this.current]||'#fff',s:rand(1,3)});}
   this.ambient.forEach(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;});this.ambient=this.ambient.filter(a=>a.life>0);if(this.ambient.length>150)this.ambient.splice(0,this.ambient.length-150);
@@ -1085,12 +1381,13 @@ const game={
   list.sort((a,b)=>a.y-b.y);list.forEach(o=>{try{o.draw(g);}catch(e){if(this.drawErr!==e.message){this.drawErr=e.message;this.log('ERROR DRAW: '+e.message,'#ff5555');}}});
   if(z.isCave){g.globalCompositeOperation='lighter';z.obs.forEach(o=>{if(o.isLight&&vis(o)){const col=o.lightCol||'255,180,80';const flicker=0.85+Math.sin(Date.now()/200+o.x)*0.15;const grad=g.createRadialGradient(o.x,o.y-10,4,o.x,o.y-10,70*flicker);grad.addColorStop(0,`rgba(${col},0.5)`);grad.addColorStop(1,`rgba(${col},0)`);g.fillStyle=grad;g.beginPath();g.arc(o.x,o.y-10,70*flicker,0,7);g.fill();}});g.globalCompositeOperation='source-over';const fog=g.createRadialGradient(p.x,p.y-10,80,p.x,p.y-10,350);fog.addColorStop(0,'rgba(0,0,0,0)');fog.addColorStop(0.7,'rgba(0,0,0,0.35)');fog.addColorStop(1,'rgba(0,0,0,0.75)');g.fillStyle=fog;g.fillRect(this.cam.x,this.cam.y,this.w,this.h);}
   this.ambient.forEach(a=>{g.globalAlpha=Math.min(1,a.life)*0.6;g.fillStyle=a.c;g.fillRect(a.x,a.y,a.s,a.s);g.globalAlpha=1;});this.particles.forEach(q=>{g.globalAlpha=Math.max(0,q.life);g.fillStyle=q.c;g.font='10px "Press Start 2P"';g.textAlign='center';g.fillText(q.t,q.x,q.y);g.globalAlpha=1;});
+  this.drawProjectiles(g);
   g.restore();if(p.hurtTimer>0){g.fillStyle=`rgba(255,0,0,${p.hurtTimer*0.5})`;g.fillRect(0,0,this.w,this.h);}this.drawMM();}
 };
 
 window.game=game;
 
-try{game.init();console.log('🎮 Juego iniciado | Móvil:',isMobile?'SÍ':'NO');}
+try{game.init();console.log('🎮 Juego v11 iniciado | Móvil:',isMobile?'SÍ':'NO');}
 catch(err){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#1a0000;color:#ff5555;padding:12px;z-index:9999;font-family:monospace;font-size:14px;border-bottom:2px solid #ff5555;';d.textContent='ERROR AL INICIAR: '+err.message;document.body.appendChild(d);console.error(err);}
 </script>
 </body>
